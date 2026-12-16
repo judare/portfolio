@@ -2,273 +2,702 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Juan David Restrepo</title>
-    <script src="./tailwind.js"></script>
-    <script crossorigin src="./react.development.js"></script>
-    <script crossorigin src="./react-dom.production.min.js"></script>
-    <script type="text/javascript" src="./babel.js"></script>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <script src="./motion.js"></script>
-
-    <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="description" content="CPTO at Bemovil, founder of Talkia and Blokay. Software for small businesses in Latin America." />
+    <meta property="og:title" content="Juan David Restrepo" />
+    <meta property="og:description" content="CPTO at Bemovil, founder of Talkia and Blokay." />
+    <meta property="og:image" content="https://judare.com/juan.jpeg" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/jpeg" href="./juan.jpeg" />
-  </head>
-  <body class="bg-black text-white overflow-x-hidden">
-    <div id="root"></div>
-
-    <script type="text/babel">
-      const { motion } = Motion;
-      const urlParams = new URLSearchParams(window.location.search);
-      const codeUrl = urlParams.get("code");
-      const pdv = urlParams.get("pdv");
-      function App() {
-        const [current, setCurrent] = React.useState(5);
-
-        const companies = [
-          {
-            name: "Parexton",
-            logo: "./logos/parexton.png",
-            url: "https://parexton.com",
-            year: "2017 - 2018",
-            color: "#000",
-            description: "Software factory for LATAM clients",
-            items: [
-              "Fullstack dev (PHP, JS)",
-              "Promoted to architect",
-              "Led first client project",
-              "Delivered custom platforms",
-            ],
-          },
-
-          {
-            name: "BlackBozz",
-            logo: "./logos/bozz.png",
-            color: "#000",
-            year: "2018 - 2019",
-            description: "Agile software dev shop",
-            items: [
-              "Co-founded and led tech",
-              "Created internal dev tools",
-              "Focused on JS ecosystem",
-              "Delivered B2B projects",
-            ],
-          },
-
-          {
-            name: "Refácil",
-            logo: "./logos/refacil.webp",
-            url: "https://refacil.co",
-            color: "#000",
-            year: "2019 - 2022",
-            description: "Fintech for micro-retailers in Colombia",
-            items: [
-              "Co-founded and led tech",
-              "Scaled to 10M+ tx/month",
-              "Built full payments stack",
-              "Hired and managed dev team",
-            ],
-          },
-          {
-            name: "Pronty",
-            color: "#000",
-            year: "2023 - 2024",
-            description: "Platform to digitize and monetize small retailers",
-            items: [
-              "CEO and co-founder",
-              "Raised $100K from Platanus",
-              "Reached $2M in GMV, 1,000 merchants",
-              "Sold and merged into Bemovil",
-            ],
-          },
-          {
-            name: "Bemovil",
-            logo: "./logos/bemovil.webp",
-            url: "https://bemovil.net",
-            color: "#000",
-            year: "2024 - Present",
-            description: "Digital services for small retailers in LATAM",
-            items: [
-              "Led strategy and growth",
-              "Expanded to 20K+ merchants",
-              "Boosted GMV to $30M/month",
-              "Managed partnerships",
-            ],
-          },
-          {
-            name: "Blokay",
-            logo: "./logos/blokay.jpeg",
-            url: "https://blokay.com",
-            year: "2024 - Present",
-            color: "#000",
-            description:
-              "Dev platform to build apps from data, no backend needed",
-            items: [
-              "Founder and product lead",
-              "Designed IaaS architecture",
-              "Closed first B2B clients",
-              "Grew initial MRR",
-            ],
-          },
-        ];
-
-        return (
-          <div class="bg-black text-white">
-            <div class="mx-auto md:w-[30rem] pt-10 border-r border-l border-white/10 px-10">
-              <img src="./juan.jpeg" class="size-12 rounded-full mx-auto" />
-
-              <p class="text-neutral-400 mt-10">
-                <span class="text-white">Hi, I’m Juan David.</span> Founder of
-                Blokay. Strategist at heart.
-              </p>
-
-              <div class="mt-5">
-                <h2 class="uppercase text-sm">Currently</h2>
-                <ul class="text-neutral-400 pl-6 flex flex-col gap-3 list-disc">
-                  <li>
-                    Founder at Blokay, a platform that lets developers build web
-                    components directly from SQL—no backend needed.
-                  </li>
-                  <li>Head of Strategy at a leading fintech in Colombia.</li>
-                  <li>
-                    Based in
-                    <svg
-                      viewBox="0 0 3 2"
-                      class="w-6 h-6 inline-block rounded-md mx-2 overflow-hidden"
-                    >
-                      <rect width="3" height="1" y="0" fill="#FFD700" />
-                      <rect width="3" height="0.5" y="1" fill="#0033A0" />
-                      <rect width="3" height="0.5" y="1.5" fill="#CE1126" />
-                    </svg>
-                    Colombia with my family. Into tech, startups, and traveling
-                    light.
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="flex mt-10 mb-10 md:px-10 md:gap-3 gap-1 w-full ">
-              {companies.map((company, index) => (
-                <div
-                  class={`min-w-4 md:min-w-28 h-[30rem] bg-neutral-900 overflow-hidden rounded-2xl relative transition-[flex] duration-500 ease-in-out group  py-10 ${
-                    current == index ? "flex-1 px-5" : "flex-2 px-2"
-                  }`}
-                  key={index}
-                  onMouseEnter={() => setCurrent(index)}
-                >
-                  {current == index && (
-                    <motion.div
-                      class="h-full flex justify-between flex-col gap-1 "
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{
-                        duration: 0.5,
-                        delay: 0.5, // 500 ms
-                      }}
-                    >
-                      <div class="flex justify-between items-start gap-5">
-                        <div class="flex gap-3 items-start">
-                          <img
-                            src={company.logo}
-                            class="max-h-14 max-w-20 mb-3 bg-white rounded-lg"
-                          />
-                          <div>
-                            <div class="text-lg">{company.name}</div>
-                            <div class="text-neutral-400 text-sm">
-                              {company.year}
-                            </div>
-                          </div>
-                        </div>
-                        {company.url && (
-                          <a href={company.url} target="_blank">
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-in-out"
-                            >
-                              <path d="M15 3h6v6" />
-                              <path d="M10 14 21 3" />
-                              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                            </svg>
-                          </a>
-                        )}
-                      </div>
-
-                      <div>
-                        <p class="text-2xl md:text-4xl text-pretty pb-5">
-                          {company.description}
-                        </p>
-                        <ul class="text-neutral-400 pl-6 flex flex-col gap-3 md:text-base text-sm list-disc">
-                          {company.items.map((item, index) => (
-                            <li key={index}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </motion.div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <div class="mx-auto md:w-[30rem] pt-5 border-r border-l border-white/10 px-10">
-              <div class="mt-5">
-                <h2 class="uppercase text-sm">BACKGROUND</h2>
-                <ul class="text-neutral-400 pl-6 flex flex-col gap-3 list-disc">
-                  <li>
-                    Founder of Blokay, AI-powered IaaS to build web components
-                    from SQL—no backend needed.
-                  </li>
-                  <li>
-                    Head of Strategy at Bemovil, fintech with 20K+ active
-                    retailers and $30M monthly GMV.
-                  </li>
-                  <li>
-                    Former CTO with 2 startup exits and $200M+ in annual GMV
-                    managed.
-                  </li>
-                  <li>
-                    Systems Engineering background with focus on distributed
-                    systems.
-                  </li>
-
-                  <li>
-                    Built and led high-performance tech teams with clear career
-                    paths.
-                  </li>
-
-                  <li>
-                    Strong operator in B2B/B2C, growth, and product velocity
-                    across LATAM.
-                  </li>
-                </ul>
-              </div>
-
-              <img src="./signature.png" class="h-26 mt-5 " />
-
-              <div class="bg-neutral-900 p-3 rounded-lg mt-5 mb-10 flex justify-between gap-5 items-center ">
-                <span class="text-sm"> Do you want to work with me?</span>
-                <a
-                  href="mailto:juandavid@gmail.com"
-                  class="bg-white inline-block py-1.5 px-3 rounded-lg text-black uppercase text-xs md:text-sm"
-                >
-                  Email me
-                </a>
-              </div>
-            </div>
-          </div>
-        );
+    <style>
+      :root {
+        --bg: #fff;
+        --fg: #1d1d1f;
+        --muted: #86868b;
+        --soft: #6e6e73;
+        --group: #f5f5f7;
+        --line: rgba(0, 0, 0, 0.08);
+        --tile: #fff;
+        --sheet: #fff;
+        --link: #0066cc;
       }
-      ReactDOM.render(<App />, document.getElementById("root"));
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #000;
+          --fg: #f5f5f7;
+          --muted: #8e8e93;
+          --soft: #a1a1a6;
+          --group: #1c1c1e;
+          --line: rgba(255, 255, 255, 0.1);
+          --tile: #2c2c2e;
+          --sheet: #1c1c1e;
+          --link: #2997ff;
+        }
+        .sig { filter: invert(1); }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font: 16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; }
+      main {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 72px 24px 64px;
+      }
+
+      header { display: flex; align-items: center; gap: 14px; }
+      header img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+      h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+      header p { margin: 0; font-size: 15px; color: var(--muted); }
+
+      .intro { margin: 32px 0 0; font-size: 17px; line-height: 1.55; color: var(--soft); }
+      .intro b { color: var(--fg); font-weight: 500; }
+
+      h2 {
+        margin: 48px 0 10px 16px;
+        font-size: 13px;
+        font-weight: 400;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--muted);
+      }
+
+      /* grouped list (iOS settings style) */
+      .group { background: var(--group); border-radius: 16px; overflow: hidden; }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 0 8px 0 14px;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .row:active { background: var(--line); }
+      .row:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; border-radius: 16px; }
+      .row .body {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 0;
+        border-bottom: 0.5px solid var(--line);
+      }
+      .row:last-child .body { border-bottom: 0; }
+      .row .text { flex: 1; min-width: 0; }
+      .row .title { display: block; font-size: 15px; font-weight: 500; }
+      .row .sub {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .row .meta { font-size: 13px; color: var(--muted); white-space: nowrap; }
+      .chev { width: 8px; height: 13px; flex-shrink: 0; color: var(--muted); opacity: 0.6; margin-right: 6px; }
+
+      /* favicon tile */
+      .tile {
+        position: relative;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--tile);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .tile img { width: 20px; height: 20px; object-fit: contain; }
+      .tile.lg { width: 56px; height: 56px; border-radius: 15px; font-size: 22px; }
+      .tile.lg img { width: 32px; height: 32px; }
+
+      .facts { margin: 0; padding: 4px 16px; list-style: none; }
+      .facts li { padding: 11px 0; font-size: 15px; color: var(--soft); border-bottom: 0.5px solid var(--line); }
+      .facts li:last-child { border-bottom: 0; }
+      .facts b { color: var(--fg); font-weight: 500; }
+
+      /* travel row: a window of 3 flags drifting right through all 39 */
+      .travel { display: flex; align-items: center; gap: 16px; }
+      .travel > span:first-child { flex: 1; }
+      .marquee {
+        flex-shrink: 0;
+        width: 84px;
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 70px, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 14px, #000 70px, transparent);
+      }
+      .track { display: flex; width: max-content; animation: drift 78s linear infinite; }
+      .marquee:hover .track { animation-play-state: paused; }
+      .track img {
+        width: 20px;
+        height: 15px;
+        margin-right: 8px;
+        border-radius: 3px;
+        object-fit: cover;
+        box-shadow: 0 0 0 0.5px var(--line);
+      }
+      @keyframes drift { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+      @media (prefers-reduced-motion: reduce) { .track { animation: none; } }
+
+      /* Colombian flag: vertical slices that ripple like cloth on hover */
+      .flag-co {
+        display: inline-flex;
+        width: 24px;
+        height: 16px;
+        margin: 0 3px;
+        vertical-align: -2px;
+        border-radius: 3px;
+        overflow: hidden;
+        box-shadow: 0 0 0 0.5px var(--line);
+        cursor: default;
+      }
+      .flag-co i {
+        flex: 1;
+        background: linear-gradient(#fcd116 0 50%, #003893 50% 75%, #ce1126 75%);
+      }
+      .flag-co i:first-child { border-radius: 3px 0 0 3px; }
+      .flag-co i:last-child { border-radius: 0 3px 3px 0; }
+      .home:hover .flag-co { overflow: visible; box-shadow: none; }
+      .home:hover .flag-co i { animation: wave 0.9s ease-in-out infinite; }
+      @keyframes wave {
+        0%, 100% { transform: translateY(0); filter: brightness(1); }
+        50% { transform: translateY(-2px); filter: brightness(0.82); }
+      }
+      @media (prefers-reduced-motion: reduce) { .home:hover .flag-co i { animation: none; } }
+
+      /* $200M a year: a small chart that keeps drawing itself upward */
+      .spark { flex-shrink: 0; width: 64px; height: 24px; overflow: visible; }
+      .spark .line {
+        fill: none;
+        stroke: #30d158;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 1;
+        animation: draw 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      .spark .area { fill: #30d158; opacity: 0; animation: fill 4s ease-out infinite; }
+      .spark .tip { fill: #30d158; opacity: 0; animation: tip 4s ease-out infinite; }
+      @keyframes draw {
+        0% { stroke-dashoffset: 1; opacity: 1; }
+        55%, 85% { stroke-dashoffset: 0; opacity: 1; }
+        100% { stroke-dashoffset: 0; opacity: 0; }
+      }
+      @keyframes fill { 0%, 35% { opacity: 0; } 60%, 85% { opacity: 0.12; } 100% { opacity: 0; } }
+      @keyframes tip { 0%, 52% { opacity: 0; } 58%, 85% { opacity: 1; } 100% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        .spark .line, .spark .area, .spark .tip { animation: none; stroke-dashoffset: 0; }
+        .spark .area { opacity: 0.12; }
+        .spark .tip { opacity: 1; }
+      }
+
+      .collapsed .row.more { display: none; }
+      .row.more { animation: reveal 0.35s ease-out both; }
+      @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } }
+      .show-more { color: var(--link); font-size: 15px; }
+      .show-more .body { padding: 13px 0; margin-left: 48px; }
+      @media (prefers-reduced-motion: reduce) { .row.more { animation: none; } }
+
+      /* row hover: the icon hops and tilts on a spring, the chevron nudges forward, a soft light under the row */
+      .row { transition: background-color 0.25s; }
+      .row .tile, .row .chev { transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s; }
+      .row .title { transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+      @media (hover: hover) {
+        .row:hover { background: var(--line); }
+        .row:hover .tile {
+          transform: translateY(-2px) scale(1.12) rotate(-8deg);
+          box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.25);
+        }
+        .row:hover .title { transform: translateX(2px); }
+        .row:hover .chev { transform: translateX(3px); opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .row .tile, .row .chev, .row .title { transition: none; }
+        .row:hover .tile, .row:hover .title, .row:hover .chev { transform: none; }
+      }
+
+      footer { margin-top: 56px; }
+      .sig { height: 64px; display: block; opacity: 0.85; }
+      .contact { margin-top: 20px; font-size: 15px; color: var(--soft); }
+      .contact a { color: var(--link); text-decoration: none; }
+      .contact a:hover { text-decoration: underline; }
+
+      /* bottom sheet */
+      .sheet-root { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+      .sheet-root.open { pointer-events: auto; }
+      .backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.25);
+        opacity: 0;
+        transition: opacity 0.5s;
+      }
+      .sheet-root.open .backdrop { opacity: 1; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+      .sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        margin: 0 auto;
+        max-width: 440px;
+        max-height: 88dvh;
+        display: flex;
+        flex-direction: column;
+        background: var(--sheet);
+        border-radius: 38px 38px 0 0;
+        box-shadow: 0 -10px 60px -15px rgba(0, 0, 0, 0.3);
+        transform: translateY(calc(100% + 6rem));
+        transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .sheet-root.open .sheet { transform: translateY(0); }
+      .sheet:focus { outline: none; }
+      @media (min-width: 768px) {
+        .sheet { bottom: 16px; border-radius: 38px; }
+      }
+      .grab { padding: 12px 0 0; cursor: grab; touch-action: none; flex-shrink: 0; }
+      .grab div { width: 36px; height: 5px; margin: 0 auto; border-radius: 99px; background: var(--line); }
+      .close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 50%;
+        background: var(--group);
+        color: var(--soft);
+        cursor: pointer;
+      }
+      .sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 12px 24px 32px; }
+      .sheet h3 { margin: 16px 0 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+      .sheet .years { margin: 2px 0 0; font-size: 15px; color: var(--muted); }
+      .sheet .desc { margin: 20px 0 0; font-size: 17px; line-height: 1.45; }
+      .sheet .group { margin-top: 20px; }
+      .sheet .visit {
+        display: block;
+        margin-top: 20px;
+        padding: 14px;
+        border-radius: 14px;
+        background: var(--fg);
+        color: var(--bg);
+        text-align: center;
+        text-decoration: none;
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sheet, .backdrop { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="./juan.jpeg" alt="Juan David Restrepo" />
+        <div>
+          <h1>Juan David Restrepo</h1>
+          <p>CPTO at Bemovil · Founder of Talkia</p>
+        </div>
+      </header>
+
+      <p class="intro">
+        <b>I build software for small businesses in Latin America.</b>
+        Payments for corner stores, tools for the people who run them, and now
+        AI employees that pick up the phone. I started writing code as a kid
+        making video games and started my first software business at 17.
+      </p>
+
+      <h2>Work</h2>
+      <div class="group" id="work"></div>
+
+      <h2>Projects</h2>
+      <div class="group" id="projects"></div>
+
+      <h2>Background</h2>
+      <div class="group">
+        <ul class="facts">
+          <li><b>2 exits</b> as co-founder</li>
+          <li class="travel">
+            <span><b>$200M+</b> a year moving through systems I built</span>
+            <svg class="spark" viewBox="0 0 64 24" aria-hidden="true">
+              <path class="area" d="M2 21 L10 19 L17 20 L24 15 L31 16 L38 11 L45 12 L52 6 L58 7 L62 3 L62 23 L2 23 Z" />
+              <path class="line" pathLength="1" d="M2 21 L10 19 L17 20 L24 15 L31 16 L38 11 L45 12 L52 6 L58 7 L62 3" />
+              <circle class="tip" cx="62" cy="3" r="2" />
+            </svg>
+          </li>
+          <li>Systems engineering, distributed systems</li>
+          <li>Small teams, fast shipping, a lot of automation</li>
+          <li class="travel">
+            <span>Lived in Malta to learn English, <b>39 countries</b> so far. Vietnam is my favorite.</span>
+            <span class="marquee" id="countries" aria-hidden="true"><span class="track"></span></span>
+          </li>
+          <li class="home">Based in Colombia <span class="flag-co" aria-label="Colombian flag"></span> with my family</li>
+        </ul>
+      </div>
+
+      <h2>Things I believe</h2>
+      <div class="group">
+        <ul class="facts">
+          <li>Businesses don't die from technical details.</li>
+          <li>With AI, one person at 10x beats ten people.</li>
+          <li>AI is only as good as the context and rails you give it.</li>
+          <li>Life isn't complicated. We make it complicated.</li>
+        </ul>
+      </div>
+
+      <h2>Elsewhere</h2>
+      <div class="group" id="links"></div>
+
+      <footer>
+        <img src="./signature.png" alt="" class="sig" />
+        <p class="contact">
+          Want to work together? <a href="mailto:juan@blokay.com">juan@blokay.com</a>
+        </p>
+      </footer>
+    </main>
+
+    <div class="sheet-root" id="sheet" aria-hidden="true" inert>
+      <div class="backdrop" data-close></div>
+      <div class="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <div class="grab"><div></div></div>
+        <button class="close" type="button" aria-label="Close" data-close>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 1l10 10M11 1L1 11" /></svg>
+        </button>
+        <div class="sheet-body" id="sheet-body"></div>
+      </div>
+    </div>
+
+    <script>
+      const companies = [
+        {
+          name: "Talkia",
+          url: "https://talkia.co",
+          icon: "https://talkia.co/favicon.svg",
+          role: "Founder",
+          years: "Now",
+          description: "AI employees that make calls, answer WhatsApp and keep the CRM up to date.",
+          items: [
+            "Started as a chat widget, became a team of AI employees",
+            "Phone calls, WhatsApp, meetings and email",
+            "Companies paying for it, run by a tiny team",
+          ],
+        },
+        {
+          name: "Bemovil",
+          url: "https://bemovil.net",
+          logo: "./logos/bemovil.webp",
+          role: "CPTO",
+          years: "2024 – now",
+          description: "Digital services for small retailers across Colombia.",
+          items: [
+            "Joined in 2024 as Chief Growth Officer",
+            "Now running product and technology",
+            "20K+ active merchants, $30M a month",
+          ],
+        },
+        {
+          name: "Blokay",
+          url: "https://blokay.com",
+          logo: "./logos/blokay.jpeg",
+          role: "Founder",
+          years: "2024 – now",
+          description: "Internal tools built from SQL blocks. No deploys, no frontend.",
+          items: [
+            "Rust sandbox, Node backend",
+            "Every customer is a fintech",
+            "Bemovil runs all database access through it",
+          ],
+        },
+        {
+          name: "Pronty",
+          logo: "./logos/pronty.png",
+          role: "CEO, co-founder",
+          years: "2022 – 2024",
+          description: "Started as payments for restaurants and bars, ended up helping small retailers sell more.",
+          items: [
+            "Raised $100K from Platanus",
+            "$2M GMV, 1,000 merchants",
+            "Sold to Bemovil in 2024",
+          ],
+        },
+        {
+          name: "Refácil",
+          url: "https://refacil.co",
+          logo: "./logos/refacil.webp",
+          role: "CTO, co-founder",
+          years: "2019 – 2022",
+          description: "Payments for micro-retailers in Colombia.",
+          items: [
+            "Built the payments stack from zero",
+            "10M+ transactions a month",
+            "Hired and ran the dev team",
+          ],
+        },
+        {
+          name: "BlackBozz",
+          logo: "./logos/bozz.png",
+          role: "CTO, co-founder",
+          years: "2018 – 2019",
+          description: "A small software shop doing B2B projects.",
+          items: ["Ran engineering", "Built our own dev tools", "JavaScript all the way"],
+        },
+        {
+          name: "Parexton",
+          url: "https://parexton.com",
+          logo: "./logos/parexton.png",
+          role: "Developer, then architect",
+          years: "2017 – 2018",
+          description: "Software factory for clients in Latin America.",
+          items: ["Fullstack (PHP, JS)", "Promoted to architect", "Led my first client project"],
+        },
+        {
+          name: "ASES",
+          role: "Co-founder, at 17",
+          years: "2015 – 2016",
+          description: "My first software business: a platform for schools.",
+          items: [
+            "Attendance, SMS to parents, ID cards, enrollment",
+            "Used by real schools, like IED Juan XXIII",
+            "Built it while still in school",
+          ],
+        },
+      ];
+
+      // the 39 countries, in the order they show up
+      const countries = [
+        ["co", "Colombia"], ["ec", "Ecuador"], ["pe", "Peru"], ["mx", "Mexico"], ["es", "Spain"],
+        ["fr", "France"], ["mc", "Monaco"], ["va", "Vatican City"], ["be", "Belgium"], ["lu", "Luxembourg"],
+        ["nl", "Netherlands"], ["de", "Germany"], ["pl", "Poland"], ["cz", "Czechia"], ["hu", "Hungary"],
+        ["ro", "Romania"], ["bg", "Bulgaria"], ["gb", "United Kingdom"], ["hr", "Croatia"], ["si", "Slovenia"],
+        ["sk", "Slovakia"], ["ch", "Switzerland"], ["it", "Italy"], ["ae", "United Arab Emirates"], ["eg", "Egypt"],
+        ["tr", "Turkey"], ["xk", "Kosovo"], ["mk", "North Macedonia"], ["rs", "Serbia"], ["ba", "Bosnia"],
+        ["al", "Albania"], ["mt", "Malta"], ["th", "Thailand"], ["cn", "China"], ["kr", "South Korea"],
+        ["jp", "Japan"], ["ph", "Philippines"], ["vn", "Vietnam"], ["us", "United States"],
+      ];
+      // twice in a row: the track moves half its width, so the loop never shows a seam
+      document.querySelector("#countries .track").innerHTML = [...countries, ...countries]
+        .map(([code, name]) => `<img src="https://flagcdn.com/${code}.svg" alt="" title="${name}">`)
+        .join("");
+
+      // flag slices, each a beat behind the previous one so the wave travels across
+      const flag = document.querySelector(".flag-co");
+      flag.innerHTML = Array.from({ length: 8 }, (_, i) => `<i style="animation-delay:${(i - 7) * 0.09}s"></i>`).join("");
+
+      const projects = [
+        {
+          name: "Fragua",
+          url: "https://github.com/judare/fragua",
+          icon: "./logos/fragua.png",
+          linkLabel: "github.com/judare/fragua",
+          role: "My own dev workspace for macOS",
+          years: "2026",
+          description: "Terminal, editor, Git, Claude Code, servers and focus tools in one native window.",
+          items: [
+            "Rust + GPUI, no Electron: opens in under a second",
+            "About 50 MB of RAM idle",
+            "Built around Claude Code, with its own MCP server",
+            "WhatsApp, SSH, dev servers and focus mode inside",
+          ],
+        },
+        {
+          name: "Proyecto Cóndor",
+          url: "https://github.com/proyecto-condor",
+          icon: "./logos/condor.svg",
+          linkLabel: "github.com/proyecto-condor",
+          role: "Open source, against fraud",
+          years: "2026",
+          description: "Free, invisible protection against phishing and malware, for people nobody else protects.",
+          items: [
+            "Starting in Colombia and Ecuador",
+            "Finds fake domains of real brands the day they show up",
+            "Blocks them on the device and reports them so they go down for everyone",
+            "Not a company. Code and data are open (MIT)",
+          ],
+        },
+      ];
+
+      const links = [
+        { name: "GitHub", sub: "judare", url: "https://github.com/judare" },
+        { name: "Email", sub: "juan@blokay.com", url: "mailto:juan@blokay.com", letter: "@" },
+      ];
+
+      const esc = (s) =>
+        String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      const hostOf = (url) => (url && url.startsWith("http") ? new URL(url).hostname.replace(/^www\./, "") : null);
+
+      // A site's icon: its own /favicon.ico, then DuckDuckGo's icon service, then our local logo, then the initial
+      function tile(item, size = "") {
+        const host = hostOf(item.url);
+        const sources = [
+          item.icon,
+          host && `https://${host}/favicon.ico`,
+          host && `https://icons.duckduckgo.com/ip3/${host}.ico`,
+          item.logo,
+        ].filter(Boolean);
+        const letter = esc(item.letter || item.name[0]);
+        if (!sources.length) return `<span class="tile ${size}">${letter}</span>`;
+        return `<span class="tile ${size}" data-letter="${letter}"><img alt="" src="${sources[0]}" data-next="${sources.slice(1).join(" ")}" onerror="nextIcon(this)" onload="checkIcon(this)"></span>`;
+      }
+      function nextIcon(img) {
+        const [next, ...rest] = (img.dataset.next || "").split(" ").filter(Boolean);
+        if (next) {
+          img.dataset.next = rest.join(" ");
+          img.src = next;
+        } else {
+          img.parentElement.textContent = img.parentElement.dataset.letter;
+        }
+      }
+      // DuckDuckGo answers a blank 1×1-ish icon when it has none: treat tiny images as missing
+      function checkIcon(img) {
+        if (img.naturalWidth < 8) nextIcon(img);
+      }
+
+      const chevron = `<svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 6.5L1.5 11.5"/></svg>`;
+
+      const lists = { work: companies, projects };
+      for (const [id, list] of Object.entries(lists))
+        document.getElementById(id).innerHTML = list
+        .map(
+          (c, i) => `
+          <button class="row${i >= 3 && list.length > 4 ? " more" : ""}" type="button" data-i="${i}">
+            ${tile(c)}
+            <span class="body">
+              <span class="text">
+                <span class="title">${esc(c.name)}</span>
+                <span class="sub">${esc(c.role)}</span>
+              </span>
+              <span class="meta">${esc(c.years)}</span>
+              ${chevron}
+            </span>
+          </button>`
+        )
+        .join("");
+
+      // long lists: the first 3, then a row that reveals the rest in place
+      for (const [id, list] of Object.entries(lists)) {
+        if (list.length <= 4) continue;
+        const group = document.getElementById(id);
+        group.classList.add("collapsed");
+        group.insertAdjacentHTML(
+          "beforeend",
+          `<button class="row show-more" type="button"><span class="body"><span class="text">Show ${list.length - 3} more</span></span></button>`
+        );
+        group.querySelector(".show-more").addEventListener("click", (e) => {
+          e.stopPropagation();
+          group.classList.remove("collapsed");
+          e.currentTarget.remove();
+          group.querySelector(".row.more").focus({ preventScroll: true });
+        });
+      }
+
+      document.getElementById("links").innerHTML = links
+        .map(
+          (l) => `
+          <a class="row" href="${esc(l.url)}" ${l.url.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>
+            ${tile(l)}
+            <span class="body">
+              <span class="text">
+                <span class="title">${esc(l.name)}</span>
+                <span class="sub">${esc(l.sub)}</span>
+              </span>
+              ${chevron}
+            </span>
+          </a>`
+        )
+        .join("");
+
+      // sheet
+      const root = document.getElementById("sheet");
+      const sheet = root.querySelector(".sheet");
+      const body = document.getElementById("sheet-body");
+      let opener = null;
+
+      function openSheet(c, from) {
+        const host = hostOf(c.url);
+        body.innerHTML = `
+          ${tile(c, "lg")}
+          <h3 id="sheet-title">${esc(c.name)}</h3>
+          <p class="years">${esc(c.role)} · ${esc(c.years)}</p>
+          <p class="desc">${esc(c.description)}</p>
+          <div class="group"><ul class="facts">${c.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>
+          ${host ? `<a class="visit" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.linkLabel || host)} ↗</a>` : ""}`;
+        body.scrollTop = 0;
+        opener = from;
+        root.classList.add("open");
+        root.removeAttribute("inert");
+        root.setAttribute("aria-hidden", "false");
+        document.documentElement.style.overflow = "hidden";
+        sheet.focus({ preventScroll: true });
+      }
+      function closeSheet() {
+        if (!root.classList.contains("open")) return;
+        root.classList.remove("open");
+        root.setAttribute("inert", "");
+        root.setAttribute("aria-hidden", "true");
+        document.documentElement.style.overflow = "";
+        opener && opener.focus({ preventScroll: true });
+      }
+
+      for (const [id, list] of Object.entries(lists))
+        document.getElementById(id).addEventListener("click", (e) => {
+          const row = e.target.closest("[data-i]");
+          if (row) openSheet(list[row.dataset.i], row);
+        });
+      root.addEventListener("click", (e) => e.target.closest("[data-close]") && closeSheet());
+      addEventListener("keydown", (e) => e.key === "Escape" && closeSheet());
+
+      // drag the grabber down to dismiss (distance or a quick flick)
+      const grab = root.querySelector(".grab");
+      let drag = null;
+      grab.addEventListener("pointerdown", (e) => {
+        grab.setPointerCapture(e.pointerId);
+        drag = { y0: e.clientY, y: e.clientY, t: e.timeStamp, v: 0 };
+        sheet.style.transition = "none";
+      });
+      grab.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        const dt = e.timeStamp - drag.t;
+        if (dt > 0) drag.v = (e.clientY - drag.y) / dt;
+        drag.y = e.clientY;
+        drag.t = e.timeStamp;
+        const dy = e.clientY - drag.y0;
+        sheet.style.transform = `translateY(${dy > 0 ? dy : dy / 6}px)`;
+      });
+      const endDrag = () => {
+        if (!drag) return;
+        const dy = drag.y - drag.y0;
+        const flick = drag.v > 0.5;
+        drag = null;
+        sheet.style.transition = "";
+        sheet.style.transform = "";
+        if (dy > 120 || flick) closeSheet();
+      };
+      grab.addEventListener("pointerup", endDrag);
+      grab.addEventListener("pointercancel", endDrag);
     </script>
   </body>
 </html>
