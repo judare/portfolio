@@ -3,23 +3,73 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Juan David Restrepo</title>
-    <meta name="description" content="CPTO at Bemovil, founder of Talkia and Blokay. Software for small businesses in Latin America." />
+    <title>Juan David Restrepo · CPTO at Bemovil, founder of Talkia</title>
+    <meta name="description" content="Juan David Restrepo builds software for small businesses in Latin America. CPTO at Bemovil, founder of Talkia and Blokay, two exits as co-founder." />
+    <meta name="author" content="Juan David Restrepo" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://judare.com/" />
+    <link rel="alternate" type="text/markdown" title="llms.txt" href="https://judare.com/llms.txt" />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:url" content="https://judare.com/" />
+    <meta property="og:site_name" content="Juan David Restrepo" />
     <meta property="og:title" content="Juan David Restrepo" />
-    <meta property="og:description" content="CPTO at Bemovil, founder of Talkia and Blokay." />
-    <meta property="og:image" content="https://judare.com/juan.jpeg" />
+    <meta property="og:description" content="I build software for small businesses in Latin America. CPTO at Bemovil, founder of Talkia." />
+    <meta property="og:image" content="https://judare.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Juan David Restrepo" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="profile:first_name" content="Juan David" />
+    <meta property="profile:last_name" content="Restrepo" />
+    <meta property="profile:username" content="judare" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Juan David Restrepo" />
+    <meta name="twitter:description" content="I build software for small businesses in Latin America. CPTO at Bemovil, founder of Talkia." />
+    <meta name="twitter:image" content="https://judare.com/og.png" />
+
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" type="image/jpeg" href="./juan.jpeg" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" as="image" href="/juan-144.jpg" fetchpriority="high" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://judare.com/",
+        "mainEntity": {
+          "@type": "Person",
+          "@id": "https://judare.com/#juan",
+          "name": "Juan David Restrepo",
+          "alternateName": "judare",
+          "url": "https://judare.com/",
+          "image": "https://judare.com/juan.jpeg",
+          "email": "mailto:juan@blokay.com",
+          "jobTitle": "Chief Product and Technology Officer",
+          "description": "Builds software for small businesses in Latin America. CPTO at Bemovil, founder of Talkia and Blokay.",
+          "nationality": { "@type": "Country", "name": "Colombia" },
+          "homeLocation": { "@type": "Country", "name": "Colombia" },
+          "worksFor": { "@type": "Organization", "name": "Bemovil", "url": "https://bemovil.net" },
+          "founder": [
+            { "@type": "Organization", "name": "Talkia", "url": "https://talkia.co" },
+            { "@type": "Organization", "name": "Blokay", "url": "https://blokay.com" }
+          ],
+          "knowsAbout": ["Fintech", "Payments", "Distributed systems", "AI agents", "Product", "Growth", "Rust", "JavaScript"],
+          "sameAs": ["https://github.com/judare"]
+        }
+      }
+    </script>
     <style>
       :root {
         --bg: #fff;
         --fg: #1d1d1f;
-        --muted: #86868b;
-        --soft: #6e6e73;
+        --muted: #6e6e73;
+        --soft: #515154;
         --group: #f5f5f7;
         --line: rgba(0, 0, 0, 0.08);
-        --tile: #fff;
         --sheet: #fff;
         --link: #0066cc;
       }
@@ -27,11 +77,10 @@
         :root {
           --bg: #000;
           --fg: #f5f5f7;
-          --muted: #8e8e93;
-          --soft: #a1a1a6;
+          --muted: #98989d;
+          --soft: #aeaeb2;
           --group: #1c1c1e;
           --line: rgba(255, 255, 255, 0.1);
-          --tile: #2c2c2e;
           --sheet: #1c1c1e;
           --link: #2997ff;
         }
@@ -50,7 +99,13 @@
       main {
         max-width: 560px;
         margin: 0 auto;
-        padding: 72px 24px 64px;
+        padding: 72px 24px calc(64px + env(safe-area-inset-bottom));
+      }
+      @media (max-width: 480px) {
+        main { padding: 40px 16px calc(48px + env(safe-area-inset-bottom)); }
+        .intro { font-size: 16px; }
+        h2 { margin-top: 36px; }
+        .travel { gap: 12px; }
       }
 
       header { display: flex; align-items: center; gap: 14px; }
@@ -121,7 +176,7 @@
         width: 36px;
         height: 36px;
         border-radius: 10px;
-        background: var(--tile);
+        background: #fff;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
         overflow: hidden;
         font-size: 15px;
@@ -291,7 +346,7 @@
         color: var(--soft);
         cursor: pointer;
       }
-      .sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 12px 24px 32px; }
+      .sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 12px 24px calc(32px + env(safe-area-inset-bottom)); }
       .sheet h3 { margin: 16px 0 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
       .sheet .years { margin: 2px 0 0; font-size: 15px; color: var(--muted); }
       .sheet .desc { margin: 20px 0 0; font-size: 17px; line-height: 1.45; }
@@ -317,7 +372,7 @@
   <body>
     <main>
       <header>
-        <img src="./juan.jpeg" alt="Juan David Restrepo" />
+        <img src="/juan-144.jpg" width="48" height="48" alt="Juan David Restrepo" fetchpriority="high" />
         <div>
           <h1>Juan David Restrepo</h1>
           <p>CPTO at Bemovil · Founder of Talkia</p>
@@ -355,7 +410,7 @@
             <span>Lived in Malta to learn English, <b>39 countries</b> so far. Vietnam is my favorite.</span>
             <span class="marquee" id="countries" aria-hidden="true"><span class="track"></span></span>
           </li>
-          <li class="home">Based in Colombia <span class="flag-co" aria-label="Colombian flag"></span> with my family</li>
+          <li class="home">Based in Colombia <span class="flag-co" role="img" aria-label="Colombian flag"></span> with my family</li>
         </ul>
       </div>
 
@@ -373,14 +428,14 @@
       <div class="group" id="links"></div>
 
       <footer>
-        <img src="./signature.png" alt="" class="sig" />
+        <img src="/signature.png" width="213" height="64" alt="" class="sig" loading="lazy" decoding="async" />
         <p class="contact">
           Want to work together? <a href="mailto:juan@blokay.com">juan@blokay.com</a>
         </p>
       </footer>
     </main>
 
-    <div class="sheet-root" id="sheet" aria-hidden="true" inert>
+    <div class="sheet-root" id="sheet" inert>
       <div class="backdrop" data-close></div>
       <div class="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
         <div class="grab"><div></div></div>
@@ -396,7 +451,7 @@
         {
           name: "Talkia",
           url: "https://talkia.co",
-          icon: "https://talkia.co/favicon.svg",
+          icon: "/icons/talkia.svg",
           role: "Founder",
           years: "Now",
           description: "AI employees that make calls, answer WhatsApp and keep the CRM up to date.",
@@ -409,7 +464,7 @@
         {
           name: "Bemovil",
           url: "https://bemovil.net",
-          logo: "./logos/bemovil.webp",
+          icon: "/icons/bemovil.webp",
           role: "CPTO",
           years: "2024 – now",
           description: "Digital services for small retailers across Colombia.",
@@ -422,7 +477,7 @@
         {
           name: "Blokay",
           url: "https://blokay.com",
-          logo: "./logos/blokay.jpeg",
+          icon: "/icons/blokay.png",
           role: "Founder",
           years: "2024 – now",
           description: "Internal tools built from SQL blocks. No deploys, no frontend.",
@@ -434,7 +489,7 @@
         },
         {
           name: "Pronty",
-          logo: "./logos/pronty.png",
+          icon: "/logos/pronty.png",
           role: "CEO, co-founder",
           years: "2022 – 2024",
           description: "Started as payments for restaurants and bars, ended up helping small retailers sell more.",
@@ -447,7 +502,7 @@
         {
           name: "Refácil",
           url: "https://refacil.co",
-          logo: "./logos/refacil.webp",
+          icon: "/icons/refacil.png",
           role: "CTO, co-founder",
           years: "2019 – 2022",
           description: "Payments for micro-retailers in Colombia.",
@@ -459,7 +514,7 @@
         },
         {
           name: "BlackBozz",
-          logo: "./logos/bozz.png",
+          icon: "/logos/bozz.png",
           role: "CTO, co-founder",
           years: "2018 – 2019",
           description: "A small software shop doing B2B projects.",
@@ -468,7 +523,7 @@
         {
           name: "Parexton",
           url: "https://parexton.com",
-          logo: "./logos/parexton.png",
+          icon: "/icons/parexton.png",
           role: "Developer, then architect",
           years: "2017 – 2018",
           description: "Software factory for clients in Latin America.",
@@ -500,7 +555,7 @@
       ];
       // twice in a row: the track moves half its width, so the loop never shows a seam
       document.querySelector("#countries .track").innerHTML = [...countries, ...countries]
-        .map(([code, name]) => `<img src="https://flagcdn.com/${code}.svg" alt="" title="${name}">`)
+        .map(([code, name]) => `<img src="/flags/${code}.png" width="20" height="15" alt="" title="${name}" decoding="async">`)
         .join("");
 
       // flag slices, each a beat behind the previous one so the wave travels across
@@ -511,7 +566,7 @@
         {
           name: "Fragua",
           url: "https://github.com/judare/fragua",
-          icon: "./logos/fragua.png",
+          icon: "/logos/fragua.png",
           linkLabel: "github.com/judare/fragua",
           role: "My own dev workspace for macOS",
           years: "2026",
@@ -526,7 +581,7 @@
         {
           name: "Proyecto Cóndor",
           url: "https://github.com/proyecto-condor",
-          icon: "./logos/condor.svg",
+          icon: "/logos/condor.svg",
           linkLabel: "github.com/proyecto-condor",
           role: "Open source, against fraud",
           years: "2026",
@@ -541,7 +596,7 @@
       ];
 
       const links = [
-        { name: "GitHub", sub: "judare", url: "https://github.com/judare" },
+        { name: "GitHub", sub: "judare", url: "https://github.com/judare", icon: "/icons/github.ico" },
         { name: "Email", sub: "juan@blokay.com", url: "mailto:juan@blokay.com", letter: "@" },
       ];
 
@@ -549,31 +604,12 @@
         String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
       const hostOf = (url) => (url && url.startsWith("http") ? new URL(url).hostname.replace(/^www\./, "") : null);
 
-      // A site's icon: its own /favicon.ico, then DuckDuckGo's icon service, then our local logo, then the initial
+      // Each site's own favicon, saved under /icons (no third-party requests); the initial when there is none
       function tile(item, size = "") {
-        const host = hostOf(item.url);
-        const sources = [
-          item.icon,
-          host && `https://${host}/favicon.ico`,
-          host && `https://icons.duckduckgo.com/ip3/${host}.ico`,
-          item.logo,
-        ].filter(Boolean);
         const letter = esc(item.letter || item.name[0]);
-        if (!sources.length) return `<span class="tile ${size}">${letter}</span>`;
-        return `<span class="tile ${size}" data-letter="${letter}"><img alt="" src="${sources[0]}" data-next="${sources.slice(1).join(" ")}" onerror="nextIcon(this)" onload="checkIcon(this)"></span>`;
-      }
-      function nextIcon(img) {
-        const [next, ...rest] = (img.dataset.next || "").split(" ").filter(Boolean);
-        if (next) {
-          img.dataset.next = rest.join(" ");
-          img.src = next;
-        } else {
-          img.parentElement.textContent = img.parentElement.dataset.letter;
-        }
-      }
-      // DuckDuckGo answers a blank 1×1-ish icon when it has none: treat tiny images as missing
-      function checkIcon(img) {
-        if (img.naturalWidth < 8) nextIcon(img);
+        const px = size ? 32 : 20;
+        if (!item.icon) return `<span class="tile ${size}">${letter}</span>`;
+        return `<span class="tile ${size}"><img alt="" src="${item.icon}" width="${px}" height="${px}" decoding="async" onerror="this.parentElement.textContent='${letter}'"></span>`;
       }
 
       const chevron = `<svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 6.5L1.5 11.5"/></svg>`;
@@ -649,7 +685,6 @@
         opener = from;
         root.classList.add("open");
         root.removeAttribute("inert");
-        root.setAttribute("aria-hidden", "false");
         document.documentElement.style.overflow = "hidden";
         sheet.focus({ preventScroll: true });
       }
@@ -657,7 +692,6 @@
         if (!root.classList.contains("open")) return;
         root.classList.remove("open");
         root.setAttribute("inert", "");
-        root.setAttribute("aria-hidden", "true");
         document.documentElement.style.overflow = "";
         opener && opener.focus({ preventScroll: true });
       }

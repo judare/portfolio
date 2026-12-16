@@ -1,0 +1,39 @@
+# Juan David Restrepo
+
+> Colombian software engineer and founder. Builds software for small businesses in Latin America. CPTO (Chief Product and Technology Officer) at Bemovil, founder of Talkia and Blokay, two exits as co-founder. Contact: juan@blokay.com.
+
+Also known as "judare" (GitHub: https://github.com/judare). Based in Colombia with his family. Systems engineer focused on distributed systems, payments, AI agents and small teams that ship fast. More than $200M a year moves through systems he built.
+
+## Work
+
+- [Talkia](https://talkia.co): Founder, now. AI employees that make phone calls, answer WhatsApp, join meetings, send email and keep the CRM up to date. Started as a chat widget.
+- [Bemovil](https://bemovil.net): CPTO, 2024 to now. Digital services for small retailers across Colombia: 20K+ active merchants, about $30M a month. Joined in 2024 as Chief Growth Officer, now runs product and technology.
+- [Blokay](https://blokay.com): Founder, 2024 to now. Internal tools built from SQL blocks, with no deploys and no frontend. Rust sandbox, Node backend. Every customer is a fintech; Bemovil runs all database access through it.
+- Pronty: CEO and co-founder, 2022 to 2024. Started as payments for restaurants and bars, then helped small retailers sell more. Raised $100K from Platanus, reached $2M GMV and 1,000 merchants, sold to Bemovil in 2024.
+- [Refácil](https://refacil.co): CTO and co-founder, 2019 to 2022. Payments for micro-retailers in Colombia. Built the payments stack from zero, 10M+ transactions a month, hired and ran the dev team.
+- BlackBozz: CTO and co-founder, 2018 to 2019. Small software shop doing B2B projects.
+- [Parexton](https://parexton.com): Developer, then architect, 2017 to 2018. Software factory for clients in Latin America.
+- ASES: Co-founder at 17, 2015 to 2016. His first software business: a platform for schools (attendance, SMS to parents, ID cards, enrollment).
+
+## Projects
+
+- [Fragua](https://github.com/judare/fragua): His own native macOS development workspace in Rust + GPUI. Terminal, editor, Git, Claude Code, dev servers, SSH, WhatsApp and focus tools in one window, about 50 MB of RAM idle.
+- [Proyecto Cóndor](https://github.com/proyecto-condor): Open source project against digital fraud. Free, invisible protection against phishing and malware, starting in Colombia and Ecuador. Finds fake domains of real brands, blocks them on the device and reports them so they go down for everyone. Not a company; code and data are MIT.
+
+## Beliefs
+
+- Businesses don't die from technical details.
+- With AI, one person at 10x beats ten people.
+- AI is only as good as the context and rails you give it.
+- Life isn't complicated. We make it complicated.
+
+## Personal
+
+- Lived in Malta to learn English. Has visited 39 countries; Vietnam is his favorite.
+- Started writing code as a kid making video games.
+
+## Contact
+
+- [Email](mailto:juan@blokay.com): juan@blokay.com
+- [GitHub](https://github.com/judare)
+- [Website](https://judare.com/)
