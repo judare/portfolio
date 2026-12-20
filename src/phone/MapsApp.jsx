@@ -8,7 +8,7 @@ import { places, countryCodes, countryName, atlasName } from "../data.js";
  * the rest in gray; the tint fades as you zoom into a city.
  */
 // one color for every visited country, gray for the rest
-const VISITED = "#34c5a0"; // soft mint: calm next to the blue sea and white roads
+const VISITED = "#5cb85c"; // visited countries keep the terrain greens; this is only for small swatches
 const colorOf = () => VISITED;
 const GLYPH = {
   home: '<svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3Z"/></svg>',
@@ -28,14 +28,23 @@ const WORLD = { center: [-30, 25], zoom: 1.4 };
 
 /** Restyle OpenFreeMap's "liberty" style with Apple Maps colors */
 function appleize(style) {
-  const drop = new Set(["natural_earth", "building-3d", "road_area_pattern", "poi_r20", "poi_r7", "poi_transit", "road_one_way_arrow", "road_one_way_arrow_opposite", "highway-shield-non-us", "highway-shield-us-interstate", "road_shield_us"]);
+  const drop = new Set(["building-3d", "road_area_pattern", "poi_r20", "poi_r7", "poi_transit", "road_one_way_arrow", "road_one_way_arrow_opposite", "highway-shield-non-us", "highway-shield-us-interstate", "road_shield_us"]);
   style.layers = style.layers.filter((l) => !drop.has(l.id));
   const set = (l, k, v) => ((l.paint ||= {})[k] = v);
   for (const l of style.layers) {
     const id = l.id;
-    if (id === "background") set(l, "background-color", "#f3f1ec");
-    else if (id === "water") set(l, "fill-color", "#a3d0f3");
-    else if (id.startsWith("waterway") && l.type === "line") set(l, "line-color", "#a3d0f3");
+    if (id === "background") set(l, "background-color", "#eef0e4");
+    // Natural Earth shaded relief: forests, grassland and deserts in soft greens and sand, like Apple Maps
+    else if (id === "natural_earth") {
+      l.maxzoom = 9;
+      set(l, "raster-opacity", ["interpolate", ["linear"], ["zoom"], 0, 1, 5, 1, 8, 0.35]);
+      set(l, "raster-brightness-min", 0.12);
+      set(l, "raster-contrast", 0.05);
+      set(l, "raster-saturation", 0.45);
+      set(l, "raster-resampling", "linear");
+    }
+    else if (id === "water") set(l, "fill-color", "#96cff0");
+    else if (id.startsWith("waterway") && l.type === "line") set(l, "line-color", "#96cff0");
     else if (id === "park") (set(l, "fill-color", "#cfe8bf"), set(l, "fill-opacity", 1));
     else if (id === "park_outline") l.layout = { ...(l.layout || {}), visibility: "none" };
     else if (id === "landcover_wood") (set(l, "fill-color", "#c6e3b3"), set(l, "fill-opacity", 0.8));
@@ -65,7 +74,7 @@ function appleize(style) {
 }
 
 /** If the tile server can't be reached: water and the countries only */
-const fallbackStyle = () => ({ version: 8, sources: {}, layers: [{ id: "background", type: "background", paint: { "background-color": "#a3d0f3" } }] });
+const fallbackStyle = () => ({ version: 8, sources: {}, layers: [{ id: "background", type: "background", paint: { "background-color": "#96cff0" } }] });
 
 const RoundBtn = ({ label, onClick, children, on }) => (
   <button className={`mp-round ${on ? "on" : ""}`} onClick={onClick} aria-label={label}>
@@ -133,11 +142,11 @@ export default function MapsApp({ wide = false }) {
         type: "fill",
         source: "c",
         paint: {
-          "fill-color": ["get", "color"],
-          "fill-opacity": ["interpolate", ["linear"], ["zoom"], 1, ["case", visited, 0.34, 0.2], 4, ["case", visited, 0.24, 0.16], 7, ["case", visited, 0.05, 0.03]],
+          "fill-color": ["case", visited, "#7fc87a", "#cfcfd4"],
+          "fill-opacity": ["interpolate", ["linear"], ["zoom"], 1, ["case", visited, 0, 0.93], 5, ["case", visited, 0, 0.86], 8, ["case", visited, 0, 0.22]],
         },
       });
-      style.layers.push({ id: "picked", type: "line", source: "c", filter: ["==", ["get", "cc"], "__"], paint: { "line-color": "#1fa383", "line-width": 2 } });
+      style.layers.push({ id: "picked", type: "line", source: "c", filter: ["==", ["get", "cc"], "__"], paint: { "line-color": "#2f9e44", "line-width": 2 } });
 
       map = new lib.Map({ container: box.current, style, ...START, attributionControl: false, dragRotate: false, touchPitch: false, pitchWithRotate: false, maxZoom: 16 });
       map.touchZoomRotate.disableRotation();

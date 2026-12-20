@@ -3,8 +3,8 @@ import Glass from "./Glass.jsx";
 import Wallpaper from "./Wallpaper.jsx";
 import { appIcons } from "./icons.jsx";
 import { clock, fmt, useNow } from "./time.js";
-import { ProfileWidget, ClockWidget, CountriesWidget, StatsWidget, WeatherWidget, NotesWidget, PhotoWidget, FindMeWidget } from "./widgets.jsx";
-import { ProjectApp, NotesApp, MailApp, CalendarApp, SettingsApp } from "./apps.jsx";
+import { ProfileWidget, ClockWidget, CountriesWidget, StatsWidget, WeatherWidget, NotesWidget, PhotoWidget, FindMeWidget, WeatherApp } from "./widgets.jsx";
+import { ProjectApp, NotesApp, MailApp, CalendarApp, SettingsApp, NetflixApp, MusicApp, AiApp, SafariApp } from "./apps.jsx";
 import MapsApp from "./MapsApp.jsx";
 import { byId } from "../data.js";
 
@@ -18,10 +18,11 @@ const INNER_W = 2 * HALF - 2 * B, INNER_H = DH - 2 * B; // 852 × 608 (≈1.41:1
 const COVER_H = DH - 2 * B; // cover 416 × 608 (≈0.68:1)
 const UNFOLD_MS = 1050;
 
-const NAMES = { maps: "Maps", mail: "Mail", notes: "Notes", safari: "Safari", settings: "Settings", github: "GitHub", calendar: "Calendar" };
+const NAMES = { maps: "Maps", mail: "Mail", notes: "Notes", safari: "Safari", settings: "Settings", github: "GitHub", calendar: "Calendar", netflix: "Netflix", ytmusic: "YT Music", claude: "Claude", chatgpt: "ChatGPT" };
 const appName = (id) => byId[id]?.short || byId[id]?.name || NAMES[id];
 const APPS = ["talkia", "bemovil", "blokay", "fragua", "condor", "pronty", "refacil", "blackbozz", "parexton", "ases", "calendar", "settings", "github"];
 const DOCK = ["mail", "maps", "notes", "safari"];
+const DARK_APPS = ["weather", "netflix", "ytmusic"];
 
 /** fold: the foldable, open (wide windows) · phone: folded, used on its cover screen (narrow windows) */
 function useLayout() {
@@ -248,7 +249,7 @@ function Dock({ onOpen, onLongPress, recent, vertical }) {
 }
 
 /** Opens apps full screen with the iOS zoom out of the icon; closing zooms back into it */
-function AppHost({ app, onClose, onOpen, hostRef, wide }) {
+function AppHost({ app, onClose, onOpen, onBack, hostRef, wide }) {
   const el = useRef(null);
   const [shown, setShown] = useState(app);
   const [closing, setClosing] = useState(false);
@@ -313,10 +314,55 @@ function AppHost({ app, onClose, onOpen, hostRef, wide }) {
   else if (id === "calendar") body = <CalendarApp onOpen={onOpen} />;
   else if (id === "settings") body = <SettingsApp onOpen={onOpen} />;
   else if (id === "maps") body = <MapsApp wide={wide} />;
+  else if (id === "weather") body = <WeatherApp wide={wide} />;
+  else if (id === "safari") body = <SafariApp wide={wide} url={arg} back={shown.prev} onBack={onBack} key={arg || "home"} />;
+  else if (id === "netflix") body = <NetflixApp wide={wide} />;
+  else if (id === "ytmusic") body = <MusicApp wide={wide} />;
+  else if (id === "claude" || id === "chatgpt") body = <AiApp id={id} wide={wide} key={id} />;
   return (
-    <div ref={el} className={`app ${id === "maps" || (wide && (byId[id] || id === "notes")) ? "full" : ""} ${wide ? "wide" : ""}`}>
+    <div ref={el} className={`app ${id === "maps" || id === "weather" || id === "netflix" || id === "ytmusic" || id === "claude" || id === "chatgpt" || id === "safari" || (wide && (byId[id] || id === "notes")) ? "full" : ""} ${wide ? "wide" : ""}`}>
       <div className="app-scroll">{body}</div>
       {wide && id !== "maps" && id !== "mail" && <AppRail id={id} onClose={onClose} key={id} />}
+    </div>
+  );
+}
+
+/** iOS volume HUD: a glass capsule grows out of the edge next to the buttons and shows the level. Visual only. */
+function useVolume() {
+  const [vol, setVol] = useState({ level: 10, shown: false, n: 0 });
+  const t = useRef(null);
+  const step = (d) => {
+    setVol((v) => ({ level: Math.max(0, Math.min(16, v.level + d)), shown: true, n: v.n + 1 }));
+    clearTimeout(t.current);
+    t.current = setTimeout(() => setVol((v) => ({ ...v, shown: false })), 1500);
+  };
+  return { ...vol, up: () => step(1), down: () => step(-1) };
+}
+
+function VolumeButtons({ v }) {
+  return (
+    <>
+      <button className="hw vol1" onClick={v.up} aria-label="Volume up" />
+      <button className="hw vol2" onClick={v.down} aria-label="Volume down" />
+    </>
+  );
+}
+
+function VolumeHUD({ v }) {
+  const pct = (v.level / 16) * 100;
+  const icon = v.level === 0 ? 0 : v.level < 6 ? 1 : v.level < 12 ? 2 : 3;
+  return (
+    <div className={`vol-hud ${v.shown ? "on" : ""}`} aria-hidden={!v.shown} role="status" aria-label={`Volume ${Math.round(pct)}%`}>
+      <svg viewBox="0 0 24 24" className="vol-ico">
+        <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4Z" fill="currentColor" />
+        {icon === 0 && <path d="m15.5 9.5 5 5m0-5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" />}
+        {icon >= 1 && <path d="M15 9.5a3.5 3.5 0 0 1 0 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" />}
+        {icon >= 2 && <path d="M17.3 7.3a6.6 6.6 0 0 1 0 9.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" />}
+        {icon >= 3 && <path d="M19.6 5a9.8 9.8 0 0 1 0 14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" />}
+      </svg>
+      <span className="vol-track">
+        <span className="vol-fill" style={{ width: `${pct}%` }} />
+      </span>
     </div>
   );
 }
@@ -415,8 +461,12 @@ function usePhone(fold) {
   const open = useCallback(
     (id, from, arg) => {
       if (jiggle) return;
-      if (id === "github") return void window.open("https://github.com/judare", "_blank", "noopener");
-      if (id === "safari") return void (location.href = "/classic/");
+      if (id === "github") (id = "safari"), (arg = "https://github.com/judare");
+      if (id === "safari") {
+        // remember the app we came from, so Safari's back button can return to it
+        setApp((cur) => ({ id, arg, from: from && from.nodeType ? from : null, prev: cur && cur.id !== "safari" ? cur : cur?.prev }));
+        return;
+      }
       setApp({ id, arg, from: from && from.nodeType ? from : null });
       if (!DOCK.includes(id)) setRecent(id);
     },
@@ -424,10 +474,27 @@ function usePhone(fold) {
   );
   const openFromApp = useCallback((id, arg) => open(id, null, arg), [open]);
   const close = useCallback(() => setApp(null), []);
+  const back = useCallback(() => setApp((cur) => cur?.prev ?? null), []);
   const startJiggle = () => {
     setJiggle(true);
     say("Edit mode, just like iOS. Tap Done");
   };
+  // links to other sites open inside the phone's Safari, never a new browser tab
+  useEffect(() => {
+    const onBrowse = (e) => open("safari", null, e.detail);
+    const onClick = (e) => {
+      const a = e.target.closest?.('a[target="_blank"]');
+      if (!a || !a.closest(".screen") || a.closest(".sf")) return;
+      e.preventDefault();
+      open("safari", null, a.href);
+    };
+    addEventListener("phone-browse", onBrowse);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      removeEventListener("phone-browse", onBrowse);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [open]);
   useEffect(() => {
     const onKey = (e) => {
       if (e.key !== "Escape") return;
@@ -437,78 +504,165 @@ function usePhone(fold) {
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, [app, jiggle]);
-  return { phase, app, recent, live, setLive, jiggle, setJiggle, toast, unlock, lock, open, openFromApp, close, startJiggle };
+  return { phase, app, recent, live, setLive, jiggle, setJiggle, toast, unlock, lock, open, openFromApp, close, back, startJiggle };
 }
 
-/** Horizontal pages: trackpad/touch scroll, plus mouse drag with a flick. Off-screen pages stay hidden except while moving. */
+/**
+ * Home screen pages, iOS style: the track follows the finger (or two-finger trackpad swipe) 1:1, rubber-bands past
+ * the first and last page, and on release settles with a spring, flicked by velocity. Nothing re-renders while moving:
+ * the transform is written straight to the DOM and React only hears about the final page.
+ */
 function Pager({ className, page, setPage, children }) {
-  const [moving, setMoving] = useState(false);
-  const ref = useRef(null);
-  const t = useRef(null);
-  const drag = useRef(null);
   const n = children.length;
+  const box = useRef(null);
+  const track = useRef(null);
+  const st = useRef({ cur: page, x: 0, drag: null, wheel: null, idle: 0, moved: false });
 
-  const goTo = (i) => {
-    const el = ref.current;
-    const to = Math.max(0, Math.min(n - 1, i));
-    el.scrollTo({ left: to * el.clientWidth, behavior: "smooth" });
-    setPage(to);
+  const width = () => box.current?.clientWidth || 1;
+  const write = (x, ms = 0, ease = "cubic-bezier(0.22, 1, 0.36, 1)") => {
+    const t = track.current;
+    if (!t) return;
+    t.style.transition = ms ? `transform ${ms}ms ${ease}` : "none";
+    t.style.transform = `translate3d(${x}px,0,0)`;
+    st.current.x = x;
   };
+  const awake = (on) => {
+    if (on) clearTimeout(st.current.idle);
+    track.current?.classList.toggle("awake", on);
+  };
+  // past the ends the track resists, like iOS
+  const band = (x) => {
+    const min = -(n - 1) * width();
+    if (x > 0) return x * 0.35;
+    if (x < min) return min + (x - min) * 0.35;
+    return x;
+  };
+  const settle = (v = 0) => {
+    const w = width();
+    const s = st.current;
+    const from = -s.x / w;
+    let to = Math.round(from);
+    if (Math.abs(v) > 0.3) to = v < 0 ? Math.ceil(from - 0.02) : Math.floor(from + 0.02); // a flick always turns the page
+    to = Math.max(0, Math.min(n - 1, to));
+    const dist = Math.abs(-to * w - s.x);
+    const ms = Math.max(260, Math.min(520, dist / Math.max(0.6, Math.abs(v)) + 180));
+    write(-to * w, ms);
+    s.cur = to;
+    clearTimeout(s.idle);
+    s.idle = setTimeout(() => awake(false), ms + 30);
+    setPage(to); // React ignores it when unchanged; never compare with a stale `page`
+  };
+
+  // follow outside changes (dots, resize)
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    st.current.cur = page;
+    const target = -page * width();
+    if (!mounted.current) {
+      mounted.current = true;
+      write(target);
+    } else if (Math.abs(st.current.x - target) > 1) write(target, 380);
+  }, [page]);
+  useEffect(() => {
+    const ro = new ResizeObserver(() => write(-st.current.cur * width()));
+    ro.observe(box.current);
+    return () => ro.disconnect();
+  }, []);
 
   const onPointerDown = (e) => {
-    setMoving(true);
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
-    drag.current = { x: e.clientX, left: ref.current.scrollLeft, t: performance.now(), moved: false, id: e.pointerId };
+    if (e.button !== 0) return;
+    const s = st.current;
+    s.drag = { x0: e.clientX, y0: e.clientY, base: s.x, id: e.pointerId, axis: null, hist: [[e.timeStamp, e.clientX]] };
+    s.moved = false;
   };
   const onPointerMove = (e) => {
-    const d = drag.current;
-    if (!d) return;
-    const dx = e.clientX - d.x;
-    if (!d.moved && Math.abs(dx) > 6) {
-      d.moved = true;
-      ref.current.classList.add("dragging");
-      ref.current.setPointerCapture(d.id);
+    const s = st.current;
+    const d = s.drag;
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+    if (!d.axis) {
+      if (Math.hypot(dx, dy) < 7) return;
+      d.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (d.axis === "y") return;
+      box.current.setPointerCapture(d.id);
+      awake(true);
+      s.moved = true;
+      // pick up from wherever a settle animation is
+      const m = new DOMMatrix(getComputedStyle(track.current).transform);
+      d.base = m.m41 - dx;
     }
-    if (d.moved) ref.current.scrollLeft = d.left - dx;
+    if (d.axis !== "x") return;
+    write(band(d.base + dx));
+    d.hist.push([e.timeStamp, e.clientX]);
+    if (d.hist.length > 6) d.hist.shift();
   };
   const onPointerUp = (e) => {
-    const d = drag.current;
-    drag.current = null;
-    if (!d || !d.moved) return;
-    const el = ref.current;
-    el.classList.remove("dragging");
-    const dx = e.clientX - d.x;
-    const v = dx / Math.max(1, performance.now() - d.t); // px/ms
-    const from = Math.round(d.left / el.clientWidth);
-    const next = Math.abs(dx) > el.clientWidth * 0.25 || Math.abs(v) > 0.35 ? from - Math.sign(dx) : from;
-    goTo(next);
-    // swallow the click that follows a drag so icons don't open
-    const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    const s = st.current;
+    const d = s.drag;
+    s.drag = null;
+    if (!d || d.axis !== "x") return;
+    const [t0, x0] = d.hist[0];
+    const v = (e.clientX - x0) / Math.max(1, e.timeStamp - t0); // px/ms
+    settle(v);
+    // a drag is not a tap: keep icons from opening
+    const stop = (ev) => (ev.stopPropagation(), ev.preventDefault());
     window.addEventListener("click", stop, { capture: true, once: true });
-    setTimeout(() => window.removeEventListener("click", stop, { capture: true }), 50);
+    setTimeout(() => window.removeEventListener("click", stop, { capture: true }), 60);
   };
+
+  // two-finger trackpad swipes: follow 1:1, settle when the fingers lift (wheel goes quiet)
+  useEffect(() => {
+    const el = box.current;
+    const onWheel = (e) => {
+      const s = st.current;
+      // after a swipe settles, the trackpad keeps sending momentum events: swallow them until they stop
+      if (s.lockUntil && e.timeStamp < s.lockUntil) {
+        if (Math.abs(e.deltaX) > 0) e.preventDefault();
+        s.lockUntil = e.timeStamp + 120;
+        return;
+      }
+      if (Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.2 && !s.wheel) return;
+      e.preventDefault();
+      if (!s.wheel) {
+        awake(true);
+        const m = new DOMMatrix(getComputedStyle(track.current).transform);
+        write(m.m41); // continue from where any settle animation is
+        s.wheel = { v: 0, last: e.timeStamp };
+      }
+      const w = s.wheel;
+      const dt = Math.max(1, e.timeStamp - w.last);
+      w.v = 0.7 * w.v + 0.3 * (-e.deltaX / dt);
+      w.last = e.timeStamp;
+      write(band(s.x - e.deltaX));
+      clearTimeout(w.t);
+      w.t = setTimeout(() => {
+        const v = s.wheel.v;
+        s.wheel = null;
+        s.lockUntil = performance.now() + 160;
+        settle(Math.abs(v) > 0.5 ? v : 0);
+      }, 90);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [n]);
 
   return (
     <div
-      ref={ref}
-      className={`${className} ${moving ? "moving" : ""}`}
-      onScroll={(e) => {
-        if (!drag.current) setPage(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth));
-        setMoving(true);
-        clearTimeout(t.current);
-        t.current = setTimeout(() => setMoving(false), 220);
-      }}
+      ref={box}
+      className={`pager ${className}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onDragStart={(e) => e.preventDefault()}
     >
-      {children.map((c, i) => (
-        <div key={i} className={`pg ${i === page ? "cur" : ""}`}>
-          {c}
-        </div>
-      ))}
+      <div ref={track} className="pager-track">
+        {children.map((c, i) => (
+          <div key={i} className={`pg ${i === page ? "cur" : ""}`}>
+            {c}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -517,6 +671,7 @@ export default function Phone() {
   const layout = useLayout();
   const fold = layout.mode === "fold";
   const p = usePhone(fold);
+  const vol = useVolume();
   const hostRef = useRef(null);
   const [page, setPage] = useState(0);
   const unlocked = p.phase === "open" || p.phase === "unfolding";
@@ -528,13 +683,14 @@ export default function Phone() {
       Done
     </Glass>
   );
-  const homeBar = unlocked && (appOpen || p.jiggle) && <HomeBar onClick={() => (p.jiggle ? p.setJiggle(false) : p.close())} dark={appOpen && p.app.id !== "maps"} />;
+  const homeBar = unlocked && (appOpen || p.jiggle) && <HomeBar onClick={() => (p.jiggle ? p.setJiggle(false) : p.close())} dark={appOpen && !DARK_APPS.includes(p.app.id)} />;
   const coverScreen = (interactive) => (
     <div className="screen cover">
       <Wallpaper offset={210} width={800} height={COVER_H} clock={<DepthClock show />} />
       <StatusBar time={false} />
       <Camera open={interactive && p.live} onClick={() => p.setLive((x) => !x)} />
       <LockScreen onUnlock={p.unlock} />
+      {interactive && <VolumeHUD v={vol} />}
     </div>
   );
 
@@ -549,10 +705,10 @@ export default function Phone() {
         <ClockWidget onOpen={p.open} />
         <CountriesWidget onOpen={p.open} />
         <StatsWidget />
-        {icons(APPS.slice(12), 4)}
+        {icons([...APPS.slice(12), "netflix", "ytmusic", "claude", "chatgpt"], 4)}
       </div>,
       <div className="page" key="p3">
-        <WeatherWidget />
+        <WeatherWidget onOpen={p.open} />
         <NotesWidget onOpen={p.open} />
       </div>,
     ];
@@ -560,12 +716,11 @@ export default function Phone() {
       <div className={`stage ${layout.bare ? "bare" : ""}`}>
         <div className="scene" style={{ width: layout.bare ? "100vw" : HALF * layout.s, height: layout.bare ? "100dvh" : DH * layout.s }}>
           <div className="device folded" style={{ "--sc": layout.s }}>
-            <i className="hw vol1" />
-            <i className="hw vol2" />
+            <VolumeButtons v={vol} />
             <button className="hw power" onClick={() => (unlocked ? p.lock() : p.unlock())} aria-label="Lock" />
             <div className={`screen cover ${unlocked ? "" : "locked"} ${p.jiggle ? "jiggle" : ""} ${appOpen ? "in-app" : ""}`} ref={hostRef}>
               <Wallpaper offset={210} width={800} height={COVER_H} clock={<DepthClock show={!unlocked} />} />
-              <StatusBar dark={appOpen && p.app.id !== "maps"} time={unlocked} />
+              <StatusBar dark={appOpen && p.app.id !== "maps" && !DARK_APPS.includes(p.app.id)} time={unlocked} />
               <Camera open={p.live} onClick={() => p.setLive((x) => !x)} />
               <div className="home">
                 <Pager className="pages" page={page} setPage={setPage}>
@@ -579,9 +734,10 @@ export default function Phone() {
                 <Dock onOpen={p.open} onLongPress={p.startJiggle} />
               </div>
               {done}
-              <AppHost app={p.app} onClose={p.close} onOpen={p.openFromApp} hostRef={hostRef} />
+              <AppHost app={p.app} onClose={p.close} onOpen={p.openFromApp} onBack={p.back} hostRef={hostRef} />
               <LockScreen onUnlock={p.unlock} hidden={unlocked} />
               {homeBar}
+              <VolumeHUD v={vol} />
               {p.toast && <div className="toast">{p.toast}</div>}
             </div>
           </div>
@@ -621,18 +777,17 @@ export default function Phone() {
 
           {/* open: one flat 852×608 display across both halves, apps open full screen */}
           <div className={`inner-flat ${p.phase === "open" ? "on" : ""}`}>
-            <i className="hw vol1" />
-            <i className="hw vol2" />
+            <VolumeButtons v={vol} />
             <button className="hw power" onClick={p.lock} aria-label="Fold" />
             <div className={`screen inner ${p.jiggle ? "jiggle" : ""} ${appOpen ? "in-app" : ""}`} ref={hostRef}>
               <Wallpaper offset={0} width={INNER_W} height={INNER_H} />
-              <CornerStatus dark={appOpen} />
+              <CornerStatus dark={appOpen && !DARK_APPS.includes(p.app.id)} />
               <div className="home ipad">
                 <Pager className="hpages" page={page} setPage={setPage}>
                   <div className="hpage">
                     <PhotoWidget src="/family.jpg" alt="Juan with Jessica and Martín at the Colosseum" title="Rome" sub="WITH JESSICA AND MARTÍN · DEC 2024" position="53% 50%" onClick={() => p.open("maps")} />
                     <div className="rpage">
-                      <WeatherWidget />
+                      <WeatherWidget onOpen={p.open} />
                       <FindMeWidget onOpen={p.open} />
                       {icons(APPS, 2)}
                     </div>
@@ -644,6 +799,7 @@ export default function Phone() {
                       <CountriesWidget flat onOpen={p.open} />
                       <StatsWidget flat />
                       <NotesWidget size="m" onOpen={p.open} />
+                      {icons(["netflix", "ytmusic", "claude", "chatgpt"], 20)}
                     </div>
                   </div>
                 </Pager>
@@ -661,16 +817,16 @@ export default function Phone() {
                 </Glass>
               </div>
               {done}
-              <AppHost app={p.app} onClose={p.close} onOpen={p.openFromApp} hostRef={hostRef} wide />
+              <AppHost app={p.app} onClose={p.close} onOpen={p.openFromApp} onBack={p.back} hostRef={hostRef} wide />
               {homeBar}
+              <VolumeHUD v={vol} />
               {p.toast && <div className="toast">{p.toast}</div>}
             </div>
           </div>
 
           {/* closed: the cover, flat (not in 3D) so Liquid Glass renders */}
           <div className="cover-flat">
-            <i className="hw vol1" />
-            <i className="hw vol2" />
+            <VolumeButtons v={vol} />
             <button className="hw power" onClick={p.unlock} aria-label="Unlock" />
             {coverScreen(true)}
           </div>

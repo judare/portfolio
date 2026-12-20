@@ -129,15 +129,22 @@ export const GithubIcon = () => (
   </svg>
 );
 
+/** Calendar, drawn like Apple's icon (App Store artwork) but with today's date, as iOS does */
 export function CalendarIcon() {
   useNow(60_000);
   return (
     <svg viewBox="0 0 100 100">
-      <rect width="100" height="100" fill="#fff" />
-      <text x="50" y="27" textAnchor="middle" fontSize="15" fontWeight="600" fill="#ff3b30" fontFamily={F}>
-        {fmt({ weekday: "short" }).toUpperCase()}
+      <defs>
+        <linearGradient id="cal-bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#efeff1" />
+        </linearGradient>
+      </defs>
+      <rect width="100" height="100" fill="url(#cal-bg)" />
+      <text x="50" y="29" textAnchor="middle" fontSize="17" fontWeight="500" fill="#ff3b30" fontFamily={F}>
+        {fmt({ weekday: "short" })}
       </text>
-      <text x="50" y="78" textAnchor="middle" fontSize="52" fontWeight="300" fill="#1c1c1e" fontFamily={F}>
+      <text x="50" y="84" textAnchor="middle" fontSize="60" fontWeight="200" fill="#1c1c1e" fontFamily={F} letterSpacing="-2">
         {fmt({ day: "numeric" })}
       </text>
     </svg>
@@ -221,10 +228,15 @@ export const appIcons = {
   fragua: img("/logos/fragua.png", "#0d0d0f", 1.24),
   condor: CondorIcon,
   settings: SettingsIcon,
-  maps: MapsIcon,
-  mail: MailIcon,
-  notes: NotesIcon,
-  safari: SafariIcon,
-  github: GithubIcon,
+  // Apple's own icons, from their App Store listings
+  maps: img("/icons/apple/maps.png", "#fff"),
+  mail: img("/icons/apple/mail.png", "#1a8cff"),
+  notes: img("/icons/apple/notes.png", "#fff"),
+  safari: img("/icons/apple/safari.png", "#fff"),
+  github: img("/icons/apple/github.png", "#fff"),
+  netflix: img("/icons/apple/netflix.png", "#000"),
+  ytmusic: img("/icons/apple/ytmusic.png", "#000"),
+  claude: img("/icons/apple/claude.png", "#d97757"),
+  chatgpt: img("/icons/apple/chatgpt.png", "#fff"),
   calendar: CalendarIcon,
 };

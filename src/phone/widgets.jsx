@@ -175,7 +175,7 @@ function weatherKind(code, day) {
 }
 
 /** Live weather in Pereira (Open-Meteo, no key) */
-export function WeatherWidget() {
+export function WeatherWidget({ onOpen }) {
   const [w, setW] = useState(null);
   useEffect(() => {
     fetch("https://api.open-meteo.com/v1/forecast?latitude=4.8143&longitude=-75.6946&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=America%2FBogota&forecast_days=1")
@@ -192,7 +192,7 @@ export function WeatherWidget() {
       .catch(() => setW(false));
   }, []);
   return (
-    <W size="s" glass={false} className={`w-weather ${w && !w.day ? "night" : ""}`} label="Weather in Pereira">
+    <W size="s" glass={false} className={`w-weather ${w && !w.day ? "night" : ""}`} label="Weather in Pereira" onClick={onOpen ? () => onOpen("weather") : undefined}>
       <div className="city">
         Pereira
         <svg width="10" height="10" viewBox="0 0 10 10">
@@ -282,3 +282,142 @@ export const FindMeWidget = ({ onOpen }) => (
     </span>
   </button>
 );
+
+/* ---------- Weather app, like Apple's: the sky sets the mood, everything else floats on frosted cards ---------- */
+const WURL =
+  "https://api.open-meteo.com/v1/forecast?latitude=4.8143&longitude=-75.6946" +
+  "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day" +
+  "&hourly=temperature_2m,weather_code,is_day,precipitation_probability" +
+  "&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset,precipitation_probability_max" +
+  "&timezone=America%2FBogota&forecast_days=10";
+const WIco = ({ k, size = 26 }) => (
+  <svg viewBox="0 0 28 28" width={size} height={size} aria-hidden="true">
+    {wIcons[k]}
+  </svg>
+);
+const hourLabel = (iso, i) => (i === 0 ? "Now" : new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", hour12: true }).replace(" ", ""));
+const dayLabel = (iso, i) => (i === 0 ? "Today" : new Date(iso + "T12:00").toLocaleDateString("en-US", { weekday: "short" }));
+const tempColor = (t) => (t < 12 ? "#5ac8fa" : t < 18 ? "#64d2ff" : t < 22 ? "#a8e063" : t < 26 ? "#ffd60a" : t < 30 ? "#ff9f0a" : "#ff6b3d");
+
+export function WeatherApp({ wide }) {
+  const [d, setD] = useState(null);
+  useEffect(() => {
+    fetch(WURL)
+      .then((r) => r.json())
+      .then(setD)
+      .catch(() => setD(false));
+  }, []);
+  if (d === null) return <div className="wx loading"><div className="wx-sky day" /></div>;
+  if (d === false)
+    return (
+      <div className="wx">
+        <div className="wx-sky day" />
+        <div className="wx-hero"><h2>Pereira</h2><p>Weather isn't available right now.</p></div>
+      </div>
+    );
+  const c = d.current;
+  const kind = weatherKind(c.weather_code, c.is_day);
+  const now = d.hourly.time.findIndex((t) => t >= c.time.slice(0, 13));
+  const hours = d.hourly.time.slice(Math.max(0, now), Math.max(0, now) + 24).map((t, i) => {
+    const j = Math.max(0, now) + i;
+    return { t: hourLabel(t, i), temp: Math.round(d.hourly.temperature_2m[j]), k: weatherKind(d.hourly.weather_code[j], d.hourly.is_day[j])[0], p: d.hourly.precipitation_probability[j] };
+  });
+  const days = d.daily.time.map((t, i) => ({
+    t: dayLabel(t, i),
+    hi: Math.round(d.daily.temperature_2m_max[i]),
+    lo: Math.round(d.daily.temperature_2m_min[i]),
+    k: weatherKind(d.daily.weather_code[i], 1)[0],
+    p: d.daily.precipitation_probability_max[i],
+  }));
+  const min = Math.min(...days.map((x) => x.lo)), max = Math.max(...days.map((x) => x.hi));
+  const sky = !c.is_day ? "night" : kind[0] === "rain" || kind[0] === "storm" ? "rain" : kind[0] === "cloud" ? "cloud" : "day";
+  const t = (iso) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
+  return (
+    <div className={`wx ${wide ? "wide" : ""}`}>
+      <div className={`wx-sky ${sky}`} />
+      <section className="wx-hero">
+        <div className="wx-loc">My Location</div>
+        <h2>Pereira</h2>
+        <div className="wx-temp">{Math.round(c.temperature_2m)}°</div>
+        <div className="wx-cond">{kind[1]}</div>
+        <div className="wx-hl">
+          H:{days[0].hi}° L:{days[0].lo}°
+        </div>
+        <p className="wx-note">Home. Mountains, coffee and a spring that never ends.</p>
+      </section>
+      <section className="wx-side">
+        <div className="wx-card">
+          <div className="wx-cap">{kind[1]} now. Feels like {Math.round(c.apparent_temperature)}°.</div>
+          <div className="wx-hours">
+            {hours.map((h, i) => (
+              <div key={i} className="wx-hour">
+                <span>{h.t}</span>
+                <WIco k={h.k} size={24} />
+                {h.p >= 30 ? <small>{h.p}%</small> : <small className="none">.</small>}
+                <b>{h.temp}°</b>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="wx-card">
+          <div className="wx-cap">10-day forecast</div>
+          {days.map((x, i) => (
+            <div key={i} className="wx-day">
+              <span className="dn">{x.t}</span>
+              <span className="di">
+                <WIco k={x.k} size={22} />
+                {x.p >= 40 && <small>{x.p}%</small>}
+              </span>
+              <span className="lo">{x.lo}°</span>
+              <span className="bar">
+                <i
+                  style={{
+                    left: `${((x.lo - min) / (max - min || 1)) * 100}%`,
+                    right: `${100 - ((x.hi - min) / (max - min || 1)) * 100}%`,
+                    background: `linear-gradient(90deg, ${tempColor(x.lo)}, ${tempColor(x.hi)})`,
+                  }}
+                />
+                {i === 0 && <em style={{ left: `${((c.temperature_2m - min) / (max - min || 1)) * 100}%` }} />}
+              </span>
+              <span className="hi">{x.hi}°</span>
+            </div>
+          ))}
+        </div>
+        <div className="wx-grid">
+          <div className="wx-card sm">
+            <div className="wx-cap">Feels like</div>
+            <b>{Math.round(c.apparent_temperature)}°</b>
+            <span>{Math.abs(c.apparent_temperature - c.temperature_2m) < 2 ? "Similar to the actual temperature." : "Humidity makes it feel different."}</span>
+          </div>
+          <div className="wx-card sm">
+            <div className="wx-cap">Humidity</div>
+            <b>{c.relative_humidity_2m}%</b>
+            <span>Green all year for a reason.</span>
+          </div>
+          <div className="wx-card sm">
+            <div className="wx-cap">Wind</div>
+            <b>{Math.round(c.wind_speed_10m)}<small> km/h</small></b>
+            <span>Between the Andes.</span>
+          </div>
+          <div className="wx-card sm">
+            <div className="wx-cap">UV index</div>
+            <b>{Math.round(d.daily.uv_index_max[0])}</b>
+            <span>{d.daily.uv_index_max[0] >= 8 ? "Very high. Close to the equator." : "Moderate today."}</span>
+          </div>
+          <div className="wx-card sm">
+            <div className="wx-cap">Sunrise</div>
+            <b>{t(d.daily.sunrise[0])}</b>
+            <span>Sunset: {t(d.daily.sunset[0])}</span>
+          </div>
+          <div className="wx-card sm">
+            <div className="wx-cap">Rain</div>
+            <b>{d.daily.precipitation_probability_max[0]}%</b>
+            <span>Chance today.</span>
+          </div>
+        </div>
+        <div className="wx-credit">Weather data: Open-Meteo</div>
+      </section>
+    </div>
+  );
+}

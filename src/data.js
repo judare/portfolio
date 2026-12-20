@@ -206,3 +206,66 @@ export const places = [
 
 /** Countries in the order I list them (the flag marquee order). */
 export const countryCodes = Object.keys(countries);
+
+// Series Juan liked (Netflix app on the phone)
+export const shows = [
+  {
+    title: "The Billion Dollar Code",
+    poster: "/shows/bdc.jpg",
+    year: 2021,
+    meta: "Limited series · Germany",
+    blurb: "Two Berlin friends built Terravision in the '90s. Years later they take Google to court over Google Earth.",
+    why: "Engineers who build something huge before anyone gets it. Hits close to home.",
+    q: "The Billion Dollar Code",
+  },
+  {
+    title: "The Playlist",
+    poster: "/shows/playlist.jpg",
+    year: 2022,
+    meta: "Limited series · Sweden",
+    blurb: "How Daniel Ek and a small team in Stockholm took on piracy and the music industry with Spotify.",
+    why: "A product story told from six sides: founder, lawyer, coder, artist, label, partner.",
+    q: "The Playlist",
+  },
+  {
+    title: "One Piece",
+    poster: "/shows/onepiece.jpg",
+    year: 2023,
+    meta: "Series · Adventure",
+    blurb: "Monkey D. Luffy sets out to sea with a ragtag crew to find the legendary treasure, One Piece.",
+    why: "A crew that believes in an impossible goal and goes anyway.",
+    q: "One Piece",
+  },
+  {
+    title: "Lucy",
+    poster: "/shows/lucy.jpg",
+    year: 2014,
+    meta: "Film · Sci-fi",
+    blurb: "A woman gains access to more and more of her brain's capacity, and with it, powers beyond human.",
+    why: "What happens when a mind gets 10x more capable. Feels like AI today.",
+    q: "Lucy",
+  },
+  {
+    title: "In Time",
+    poster: "/shows/intime.jpg",
+    year: 2011,
+    meta: "Film · Sci-fi",
+    blurb: "In a future where time is money, people stop aging at 25 and pay for everything with the minutes they have left.",
+    why: "Time as the only currency. Makes you rethink how you spend yours.",
+    q: "In Time",
+  },
+];
+
+// Music Juan liked (YouTube Music app on the phone)
+export const songs = [
+  { id: "ilFRysXKwRE", title: "Saca, Prende y Sorprende", artist: "Cultura Profética" },
+  { id: "2iftWszmwLs", title: "Ilegal", artist: "Cultura Profética" },
+  { id: "bO28lB1uwp4", title: "Have You Ever Seen The Rain", artist: "Creedence Clearwater Revival" },
+  { id: "a_426RiwST8", title: "Lonely Boy", artist: "The Black Keys" },
+  { id: "nA2Cm4uaj64", title: "No Te Necesito", artist: "Santiago Cruz" },
+  { id: "Gxar3fueK2U", title: "Humo", artist: "Rupatrupa" },
+  { id: "QfhEKpFiepM", title: "Todo se transforma", artist: "Jorge Drexler" },
+  { id: "qMH0m0dyii0", title: "La luna de Rasquí", artist: "Jorge Drexler" },
+  { id: "a1Femq4NPxs", title: "BAILE INoLVIDABLE", artist: "Bad Bunny" },
+  { id: "v9T_MGfzq7I", title: "DtMF", artist: "Bad Bunny" },
+];

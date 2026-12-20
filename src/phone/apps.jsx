@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { browse, frameable, host } from "./browse.js";
 import { appIcons } from "./icons.jsx";
 import { fmt } from "./time.js";
-import { byId, beliefs, about, EMAIL, projects } from "../data.js";
+import { byId, beliefs, about, EMAIL, projects, shows, songs } from "../data.js";
 
 const Chev = () => (
   <svg className="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -27,7 +28,6 @@ export const Icon = ({ id, className = "" }) => {
   const I = appIcons[id];
   return <span className={`squircle ${className}`}>{I && <I />}</span>;
 };
-const host = (url) => url && new URL(url).hostname.replace(/^www\./, "");
 
 /** "$2M GMV, 1,000 merchants" → big "$2M" + "GMV, 1,000 merchants" */
 function splitFigure(text) {
@@ -489,6 +489,272 @@ export function SettingsApp({ onOpen }) {
           </span>
         </a>
       </div>
+    </div>
+  );
+}
+
+/* ---------- Netflix: series I liked ---------- */
+const NLogo = () => <span className="nf-logo">N</span>;
+export function NetflixApp({ wide }) {
+  const [i, setI] = useState(0);
+  const s = shows[i];
+  const open = (x) => browse(`https://www.netflix.com/search?q=${encodeURIComponent(x.q)}`);
+  return (
+    <div className={`nf ${wide ? "wide" : ""}`}>
+      <div className="nf-hero" key={i}>
+        <div className="nf-art">
+          <img className="nf-bg" src={s.poster} alt="" />
+          <img className="nf-poster" src={s.poster} alt={`${s.title} poster`} />
+        </div>
+        <div className="nf-info">
+          <div className="nf-top">
+            <NLogo />
+            <span>{s.meta.startsWith("Film") ? "F I L M" : "S E R I E S"}</span>
+          </div>
+          <h2>{s.title}</h2>
+          <div className="nf-meta">
+            <b>98% match</b> {s.year} · {s.meta}
+          </div>
+          <p>{s.blurb}</p>
+          <p className="nf-why">
+            <em>Why I liked it</em> {s.why}
+          </p>
+          <div className="nf-btns">
+            <button className="play" onClick={() => open(s)}>
+              <svg viewBox="0 0 12 12"><path d="M3 1.5v9L10.5 6Z" fill="currentColor" /></svg> Play
+            </button>
+            <button className="list" onClick={() => open(s)}>+ My List</button>
+          </div>
+        </div>
+      </div>
+      <div className="nf-row">
+        <div className="nf-row-title">Juan's favorites</div>
+        <div className="nf-cards">
+          {shows.map((x, j) => (
+            <button key={x.title} className={`nf-card ${j === i ? "on" : ""}`} onClick={() => setI(j)} aria-label={x.title}>
+              <img src={x.poster} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- YouTube Music: songs I liked; plays for real through YouTube's embed ---------- */
+export function MusicApp({ wide }) {
+  const [cur, setCur] = useState(null);
+  const now = songs.find((x) => x.id === cur);
+  return (
+    <div className={`ym ${wide ? "wide" : ""}`}>
+      <section className="ym-head">
+        <div className="ym-cover">
+          {songs.slice(0, 4).map((x) => (
+            <img key={x.id} src={`/music/${x.id}.jpg`} alt="" />
+          ))}
+        </div>
+        <div className="ym-meta">
+          <div className="ym-kind">Playlist · Auto</div>
+          <h2>Liked music</h2>
+          <div className="ym-sub">
+            Juan · {songs.length} songs · rock en español, reggae and some classics
+          </div>
+          <div className="ym-btns">
+            <button className="ym-play" onClick={() => setCur(songs[0].id)} aria-label="Play">
+              <svg viewBox="0 0 12 12"><path d="M3 1.5v9L10.5 6Z" fill="currentColor" /></svg>
+            </button>
+            <button className="ym-shuffle" onClick={() => setCur(songs[Math.floor(Math.random() * songs.length)].id)}>
+              Shuffle
+            </button>
+          </div>
+        </div>
+      </section>
+      <section className="ym-list">
+        {songs.map((x) => (
+          <button key={x.id} className={`ym-row ${x.id === cur ? "on" : ""}`} onClick={() => setCur(x.id)}>
+            <img src={`/music/${x.id}.jpg`} alt="" />
+            <span className="t">
+              <b>{x.title}</b>
+              <span>{x.artist}</span>
+            </span>
+            {x.id === cur ? (
+              <span className="eq" aria-label="Playing">
+                <i /><i /><i />
+              </span>
+            ) : (
+              <svg className="dots" viewBox="0 0 4 16"><circle cx="2" cy="2" r="1.6" /><circle cx="2" cy="8" r="1.6" /><circle cx="2" cy="14" r="1.6" /></svg>
+            )}
+          </button>
+        ))}
+      </section>
+      {now && (
+        <div className="ym-player">
+          <iframe
+            key={now.id}
+            src={`https://www.youtube-nocookie.com/embed/${now.id}?autoplay=1&playsinline=1`}
+            title={`${now.title} by ${now.artist}`}
+            allow="autoplay; encrypted-media; picture-in-picture"
+          />
+          <div className="t">
+            <b>{now.title}</b>
+            <span>{now.artist}</span>
+          </div>
+          <button onClick={() => setCur(null)} aria-label="Stop">
+            <svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1" fill="currentColor" /></svg>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- AI chat launchers: an editable prompt about Juan; sending opens the real assistant in a new tab ---------- */
+const AI_PROMPT =
+  "Read https://judare.com/llms.txt and tell me who Juan David Restrepo is: what he has built, what he's great at, and why a company should work with him.";
+const AI = {
+  claude: {
+    name: "Claude",
+    url: (q) => `https://claude.ai/new?q=${encodeURIComponent(q)}`,
+    hello: "How can I help you today?",
+    chips: ["Summarize his career", "Best projects", "Write him an intro email"],
+  },
+  chatgpt: {
+    name: "ChatGPT",
+    url: (q) => `https://chatgpt.com/?q=${encodeURIComponent(q)}`,
+    hello: "What can I help with?",
+    chips: ["Who is Juan?", "Fintech experience", "Hire or partner?"],
+  },
+};
+const CHIP_PROMPTS = {
+  "Summarize his career": "Read https://judare.com/llms.txt and summarize Juan David Restrepo's career in five bullet points.",
+  "Best projects": "Read https://judare.com/llms.txt and rank Juan David Restrepo's three most impressive projects, with numbers.",
+  "Write him an intro email": "Read https://judare.com/llms.txt and draft a short email introducing myself to Juan David Restrepo about working together.",
+  "Who is Juan?": AI_PROMPT,
+  "Fintech experience": "Read https://judare.com/llms.txt and explain Juan David Restrepo's experience in payments and fintech in Latin America.",
+  "Hire or partner?": "Read https://judare.com/llms.txt. Would Juan David Restrepo be a better hire, advisor or co-founder for an AI startup? Why?",
+};
+
+export function AiApp({ id, wide }) {
+  const a = AI[id];
+  const [q, setQ] = useState(AI_PROMPT);
+  const send = () => q.trim() && window.open(a.url(q.trim()), "_blank", "noopener");
+  return (
+    <div className={`ai ai-${id} ${wide ? "wide" : ""}`}>
+      {wide && (
+        <aside className="ai-side">
+          <div className="ai-brand">
+            <img src={`/icons/apple/${id}.png`} alt="" className="ai-logo" /> <b>{a.name}</b>
+          </div>
+          <button className="ai-new" onClick={() => setQ(AI_PROMPT)}>
+            + New chat
+          </button>
+          <div className="ai-recent">Recents</div>
+          {a.chips.map((c) => (
+            <button key={c} className="ai-past" onClick={() => setQ(CHIP_PROMPTS[c])}>
+              {c}
+            </button>
+          ))}
+        </aside>
+      )}
+      <main className="ai-main">
+        <div className="ai-hello">
+          {id === "claude" ? <span className="ai-spark" aria-hidden="true">✳</span> : null}
+          <h2>{a.hello}</h2>
+        </div>
+        <form
+          className="ai-box"
+          onSubmit={(e) => {
+            e.preventDefault();
+            send();
+          }}
+        >
+          <textarea
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                send();
+              }
+            }}
+            rows={4}
+            aria-label={`Message ${a.name}`}
+          />
+          <div className="ai-tools">
+            <span className="ai-plus" aria-hidden="true">+</span>
+            <span className="ai-model">{id === "claude" ? "Opus" : "GPT"}</span>
+            <button type="submit" className="ai-send" aria-label={`Send to ${a.name}`} disabled={!q.trim()}>
+              <svg viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          </div>
+        </form>
+        <div className="ai-chips">
+          {a.chips.map((c) => (
+            <button key={c} onClick={() => setQ(CHIP_PROMPTS[c])}>
+              {c}
+            </button>
+          ))}
+        </div>
+        <p className="ai-foot">Sending opens {a.name} in a new tab with this prompt. It reads judare.com/llms.txt.</p>
+      </main>
+    </div>
+  );
+}
+
+/* ---------- Safari: sites open inside the phone (the page URL never changes) ---------- */
+export function SafariApp({ wide, url, back, onBack }) {
+  const f = useRef(null);
+  const src = url || "/classic/";
+  const ok = frameable(src);
+  const [loading, setLoading] = useState(ok);
+  const domain = url ? host(src) : "judare.com";
+  const fav = `https://www.google.com/s2/favicons?sz=128&domain=${domain}`;
+  const goBack = () => {
+    // inside the frame first; at its first page, back to the app we came from
+    try {
+      const w = f.current?.contentWindow;
+      if (w && w.history.length > 1 && w.location.href !== new URL(src, location.href).href) return w.history.back();
+    } catch {
+      /* cross-origin: fall through */
+    }
+    onBack?.();
+  };
+  const reload = () => {
+    if (!f.current) return;
+    setLoading(true);
+    f.current.src = f.current.src;
+  };
+  const name = back ? (back.id === "safari" ? "" : back.title || back.id) : "";
+  return (
+    <div className={`sf ${wide ? "wide" : ""}`}>
+      <div className="sf-bar">
+        <button onClick={goBack} aria-label="Back" disabled={!back && !url}>
+          <svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+        <div className="sf-url">
+          <svg viewBox="0 0 12 14" aria-hidden="true"><rect x="1.5" y="6" width="9" height="7" rx="1.5" fill="currentColor" /><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
+          {domain}
+          <i className={loading ? "on" : ""} />
+        </div>
+        <a className="sf-out" href={new URL(src, location.href).href} target="_blank" rel="noopener" aria-label="Open in a new tab">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 4H5.2A1.2 1.2 0 0 0 4 5.2v9.6A1.2 1.2 0 0 0 5.2 16h9.6a1.2 1.2 0 0 0 1.2-1.2V12M11 4h5v5M16 4l-7 7" /></svg>
+        </a>
+        {ok && (
+          <button onClick={reload} aria-label="Reload">
+            <svg viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3v4h-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+        )}
+      </div>
+      {ok ? (
+        <iframe ref={f} src={src} title={domain} onLoad={() => setLoading(false)} />
+      ) : (
+        <div className="sf-blocked">
+          <img src={fav} alt="" />
+          <b>{domain}</b>
+          <p>This site doesn't allow being shown inside another page.</p>
+          <a href={src} target="_blank" rel="noopener">Open {domain} ↗</a>
+        </div>
+      )}
     </div>
   );
 }
