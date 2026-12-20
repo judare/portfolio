@@ -236,7 +236,7 @@ export default function App() {
             <li>Small teams, fast shipping, a lot of automation</li>
             <li className="travel">
               <span>
-                Lived in Malta to learn English, <b>39 countries</b> so far. Vietnam is my favorite.
+                Lived in Malta to learn English, <b>43 countries</b> so far. Vietnam is my favorite.
               </span>
               <FlagMarquee />
             </li>

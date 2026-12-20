@@ -127,7 +127,7 @@ h2 {
 .facts li:last-child { border-bottom: 0; }
 .facts b { color: var(--fg); font-weight: 500; }
 
-/* travel row: a window of 3 flags drifting right through all 39 */
+/* travel row: a window of 3 flags drifting right through all 43 */
 .travel { display: flex; align-items: center; gap: 16px; }
 .travel > span:first-child { flex: 1; }
 .marquee {

@@ -157,7 +157,7 @@ function LockScreen({ onUnlock, hidden }) {
         <div className="big">{clock()}</div>
         <div className="lock-widgets">
           <Glass radius={30} bezel={12} strength={22} className="lw round">
-            <b>39</b>
+            <b>43</b>
             <span>countries</span>
           </Glass>
           <Glass radius={30} bezel={12} strength={22} className="lw round">

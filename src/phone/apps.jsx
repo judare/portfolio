@@ -410,7 +410,7 @@ export function SettingsApp({ onOpen }) {
           </Sq>
           <span className="c-body">
             <span className="c-text">Countries</span>
-            <span className="c-val">39</span>
+            <span className="c-val">43</span>
             <Chev />
           </span>
         </button>

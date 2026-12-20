@@ -292,7 +292,7 @@ export default function MapsApp({ wide = false }) {
         <>
           <div className="mp-stats">
             <div>
-              <b>39</b>
+              <b>43</b>
               <span>countries</span>
             </div>
             <div>

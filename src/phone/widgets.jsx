@@ -80,7 +80,7 @@ export const CountriesWidget = ({ onOpen, flat }) => {
     <W size="s" glass={!flat} className={`w-countries ${flat ? "flatglass" : ""}`} onClick={() => onOpen("maps")} label="Places I've been">
       <div className="w-label">Places</div>
       <div className="n">
-        39<small>countries</small>
+        43<small>countries</small>
       </div>
       <div className="fav">Favorite: Vietnam</div>
       <div className="flags">
@@ -277,7 +277,7 @@ export const FindMeWidget = ({ onOpen }) => (
     </span>
     <span className="fm-text">
       <small>Now</small>
-      <b>39 countries</b>
+      <b>43 countries</b>
       <span>Pereira, Colombia</span>
     </span>
   </button>
