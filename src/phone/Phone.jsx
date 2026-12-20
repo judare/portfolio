@@ -742,7 +742,6 @@ export default function Phone() {
             </div>
           </div>
         </div>
-        {!layout.bare && <Caption />}
       </div>
     );
   }
@@ -832,14 +831,7 @@ export default function Phone() {
           </div>
         </div>
       </div>
-      <Caption fold />
     </div>
   );
 }
 
-const Caption = ({ fold }) => (
-  <div className="caption">
-    <span>{fold ? "iPhone Fold · swipe up on the cover to unfold it · the side button folds it" : "Swipe up to open · the side button locks"}</span>
-    <a href="/classic/">Classic version</a>
-  </div>
-);
