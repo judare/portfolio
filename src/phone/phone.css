@@ -705,3 +705,76 @@ button.cell:active, a.cell:active { background: #e5e5ea; }
 .nw-list { width: 426px; min-width: 0; overflow: hidden; }
 .nw-rows, .nw-row { min-width: 0; }
 .nw-rows { flex: 0 1 auto; }
+
+/* lock screen time with depth: drawn in the wallpaper, behind the hills; the lock's own number keeps the layout */
+.lock .big { visibility: hidden; height: 150px; }
+.depth-clock {
+  position: absolute; left: 0; right: 0; top: 84px; text-align: center; pointer-events: none;
+  transition: opacity 0.35s var(--ease), transform 0.5s var(--ease);
+}
+.depth-clock span {
+  display: inline-block; font-size: 112px; font-weight: 300; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+  transform: scaleY(1.42); transform-origin: top center;
+  color: rgba(255, 255, 255, 0.92); text-shadow: 0 2px 24px rgba(30, 40, 70, 0.25);
+}
+.depth-clock.gone { opacity: 0; transform: translateY(-30px) scale(0.96); }
+.stage.bare .depth-clock { top: calc(env(safe-area-inset-top) + 68px); }
+
+/* app controls in the right column, under the clock: light Liquid Glass capsules */
+.app-rail { position: absolute; z-index: 30; right: 38px; top: 112px; width: 44px; display: flex; flex-direction: column; gap: 10px; animation: rail-in 0.5s 0.15s var(--spring) both; }
+@keyframes rail-in { from { opacity: 0; transform: translateX(14px) scale(0.9); } }
+.app-rail .cap {
+  display: flex; flex-direction: column; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.66));
+  -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.9), inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 22px -10px rgba(0, 0, 0, 0.3);
+}
+.app-rail button, .app-rail a { display: grid; place-items: center; width: 44px; height: 44px; color: #1c1c1e; transition: transform 0.25s var(--spring), background 0.2s; }
+.app-rail button:active, .app-rail a:active { transform: scale(0.88); background: rgba(0, 0, 0, 0.06); }
+.app-rail svg { width: 20px; height: 20px; }
+/* the old in-app back/close row is redundant on the open display */
+.app.wide .nav .top > button:first-child:has(svg) { visibility: visible; }
+
+/* ---------- iPhone Duo unfold: frosted glass that clears as the halves flatten ----------
+   Like the system animation: the cover frosts over as it lifts, the inside lights up frosted and dark,
+   blur and shade are strongest far from the hinge, and both clear as the screen reaches 180°. */
+.screen.dim::after { opacity: 0; background: linear-gradient(var(--away, 90deg), rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.15) 70%, rgba(0, 0, 0, 0.05)); }
+.face.front .screen.dim { --away: 90deg; }      /* left half: far edge is the left */
+.half.right .screen.dim { --away: 270deg; }     /* right half: far edge is the right */
+.screen.dim > .wall { will-change: filter; }
+
+/* Smooth: nothing re-blurs per frame. The frost is a quarter-size copy blurred once and scaled up;
+   only its opacity, the shade's opacity and the hinge rotation animate (all on the compositor). */
+.frost { position: absolute; left: 0; top: 0; width: 25%; height: 25%; z-index: 4; transform: scale(4); transform-origin: 0 0; filter: blur(5px) brightness(0.8) saturate(1.3); opacity: 0; pointer-events: none; will-change: opacity; }
+.frost .wall { transition: none; }
+.half.left, .fold { will-change: transform; }
+.fold.unfolding .frost { animation: duo-frost var(--ms) var(--fold) both; }
+.fold.unfolding .half.right .frost { animation-name: duo-frost-still; }
+.fold.unfolding .screen.dim::after { animation: duo-shade var(--ms) var(--fold) both; }
+.fold.folding .frost { animation: duo-frost var(--ms) var(--fold) reverse both; }
+.fold.folding .half.right .frost { animation-name: duo-frost-still; }
+.fold.folding .screen.dim::after { animation: duo-shade var(--ms) var(--fold) reverse both; }
+@keyframes duo-frost { 0%, 15% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes duo-frost-still { 0% { opacity: 0.85; } 85%, 100% { opacity: 0; } }
+@keyframes duo-shade { 0% { opacity: 1; } 100% { opacity: 0; } }
+/* the cover frosts over as it lifts: a light veil, no live blur */
+.face.back .screen::before { content: ""; position: absolute; inset: 0; z-index: 50; pointer-events: none; opacity: 0; background: linear-gradient(180deg, rgba(235, 240, 248, 0.55), rgba(205, 212, 224, 0.7)); }
+.fold.unfolding .face.back .screen::before { animation: duo-veil calc(var(--ms) * 0.5) ease-in both; }
+.fold.folding .face.back .screen::before { animation: duo-veil var(--ms) ease-out reverse both; }
+@keyframes duo-veil { to { opacity: 1; } }
+/* the flat display takes over at once: same pixels as the last frame, so no jump and no wait */
+.inner-flat.on .screen.inner { animation: none; }
+
+/* lock clock, Liquid Glass: bolder and shorter, a clear body with a bright rim and soft refraction shadow */
+.depth-clock { top: 92px; }
+.depth-clock span {
+  font-size: 104px; font-weight: 600; letter-spacing: -0.035em; transform: scaleY(1.16);
+  color: transparent;
+  background: linear-gradient(172deg, rgba(255, 255, 255, 0.78) 8%, rgba(255, 255, 255, 0.34) 46%, rgba(255, 255, 255, 0.18) 62%, rgba(255, 255, 255, 0.55) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-stroke: 1.2px rgba(255, 255, 255, 0.75);
+  text-shadow: none;
+  filter: drop-shadow(0 1px 0.5px rgba(255, 255, 255, 0.5)) drop-shadow(0 6px 14px rgba(25, 35, 60, 0.28));
+}
+.inner-flat.on .home.ipad, .inner-flat.on .corner { animation: duo-in 0.28s ease-out both; }
+@keyframes duo-in { from { opacity: 0; } }

@@ -3,7 +3,8 @@
  * with soft but defined dune edges so Liquid Glass has something to bend.
  * Drawn 800×820 and cropped (slice) to each screen; `offset` shifts it so both halves of the fold line up.
  */
-export default function Wallpaper({ offset = 0, width = 800, height = 820 }) {
+/** `clock`: the lock screen time drawn between the sky and the hills, so the mountains cover its feet (depth effect) */
+export default function Wallpaper({ offset = 0, width = 800, height = 820, clock = null }) {
   return (
     <div className="wall" aria-hidden="true">
       <svg viewBox="0 0 800 820" preserveAspectRatio="xMidYMid slice" style={{ width, height, transform: `translateX(${-offset}px)` }}>
@@ -45,6 +46,9 @@ export default function Wallpaper({ offset = 0, width = 800, height = 820 }) {
         </defs>
         <rect width="800" height="820" fill="url(#wp-sky)" />
         <rect width="800" height="820" fill="url(#wp-sun)" />
+      </svg>
+      {clock}
+      <svg viewBox="0 0 800 820" preserveAspectRatio="xMidYMid slice" style={{ width, height, transform: `translateX(${-offset}px)` }}>
         {/* far hills */}
         <path d="M0 430 C 50 380, 110 330, 180 350 S 290 290, 350 318 S 450 380, 530 336 S 680 280, 800 340 L 800 540 L 0 540 Z" fill="url(#wp-hill)" opacity="0.95" />
         {/* dunes, back to front */}

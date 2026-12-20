@@ -16,7 +16,7 @@ import { byId } from "../data.js";
 const HALF = 436, DH = 628, B = 10;
 const INNER_W = 2 * HALF - 2 * B, INNER_H = DH - 2 * B; // 852 × 608 (≈1.41:1)
 const COVER_H = DH - 2 * B; // cover 416 × 608 (≈0.68:1)
-const UNFOLD_MS = 1300;
+const UNFOLD_MS = 1050;
 
 const NAMES = { maps: "Maps", mail: "Mail", notes: "Notes", safari: "Safari", settings: "Settings", github: "GitHub", calendar: "Calendar" };
 const appName = (id) => byId[id]?.short || byId[id]?.name || NAMES[id];
@@ -112,6 +112,16 @@ function Camera({ open, onClick }) {
 }
 
 /** Lock screen: drag up (or tap) to unlock */
+/** The lock screen time, tall and thin, tucked behind the mountains of the wallpaper */
+function DepthClock({ show }) {
+  useNow(1000);
+  return (
+    <div className={`depth-clock ${show ? "" : "gone"}`} aria-hidden="true">
+      <span>{clock()}</span>
+    </div>
+  );
+}
+
 function LockScreen({ onUnlock, hidden }) {
   useNow(1000);
   const ref = useRef(null);
@@ -306,6 +316,58 @@ function AppHost({ app, onClose, onOpen, hostRef, wide }) {
   return (
     <div ref={el} className={`app ${id === "maps" || (wide && (byId[id] || id === "notes")) ? "full" : ""} ${wide ? "wide" : ""}`}>
       <div className="app-scroll">{body}</div>
+      {wide && id !== "maps" && id !== "mail" && <AppRail id={id} onClose={onClose} key={id} />}
+    </div>
+  );
+}
+
+/** Open display: an app's controls live in the right column under the clock, as Liquid Glass capsules */
+function AppRail({ id, onClose }) {
+  const [copied, setCopied] = useState(false);
+  const proj = byId[id];
+  const url = proj?.url;
+  const share = async () => {
+    const link = url || location.origin;
+    try {
+      if (navigator.share) await navigator.share({ title: proj?.name || "Juan David Restrepo", url: link });
+      else {
+        await navigator.clipboard.writeText(link);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1400);
+      }
+    } catch {}
+  };
+  return (
+    <div className="app-rail">
+      <div className="cap">
+        <button onClick={onClose} aria-label="Back to Home">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12.5 4.5 7 10l5.5 5.5" />
+          </svg>
+        </button>
+      </div>
+      {(proj || id === "notes") && (
+        <div className="cap">
+          <button onClick={share} aria-label={copied ? "Link copied" : "Share"}>
+            {copied ? (
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m5 10.5 3.2 3.2L15 6.8" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10 12.5V3M6.5 6.2 10 2.8l3.5 3.4M6.5 9H5.2a1.2 1.2 0 0 0-1.2 1.2v6.1a1.2 1.2 0 0 0 1.2 1.2h9.6a1.2 1.2 0 0 0 1.2-1.2v-6.1A1.2 1.2 0 0 0 14.8 9h-1.3" />
+              </svg>
+            )}
+          </button>
+          {url && (
+            <a href={url} target="_blank" rel="noopener" aria-label={`Open ${proj.name}`}>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8 4H5.2A1.2 1.2 0 0 0 4 5.2v9.6A1.2 1.2 0 0 0 5.2 16h9.6a1.2 1.2 0 0 0 1.2-1.2V12M11 4h5v5M16 4l-7 7" />
+              </svg>
+            </a>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -469,7 +531,7 @@ export default function Phone() {
   const homeBar = unlocked && (appOpen || p.jiggle) && <HomeBar onClick={() => (p.jiggle ? p.setJiggle(false) : p.close())} dark={appOpen && p.app.id !== "maps"} />;
   const coverScreen = (interactive) => (
     <div className="screen cover">
-      <Wallpaper offset={210} width={800} height={COVER_H} />
+      <Wallpaper offset={210} width={800} height={COVER_H} clock={<DepthClock show />} />
       <StatusBar time={false} />
       <Camera open={interactive && p.live} onClick={() => p.setLive((x) => !x)} />
       <LockScreen onUnlock={p.unlock} />
@@ -502,7 +564,7 @@ export default function Phone() {
             <i className="hw vol2" />
             <button className="hw power" onClick={() => (unlocked ? p.lock() : p.unlock())} aria-label="Lock" />
             <div className={`screen cover ${unlocked ? "" : "locked"} ${p.jiggle ? "jiggle" : ""} ${appOpen ? "in-app" : ""}`} ref={hostRef}>
-              <Wallpaper offset={210} width={800} height={COVER_H} />
+              <Wallpaper offset={210} width={800} height={COVER_H} clock={<DepthClock show={!unlocked} />} />
               <StatusBar dark={appOpen && p.app.id !== "maps"} time={unlocked} />
               <Camera open={p.live} onClick={() => p.setLive((x) => !x)} />
               <div className="home">
@@ -541,6 +603,9 @@ export default function Phone() {
             <div className="face front">
               <div className="screen dim">
                 <Wallpaper offset={0} width={INNER_W} height={INNER_H} />
+                <div className="frost">
+                  <Wallpaper offset={0} width={INNER_W / 4} height={INNER_H / 4} />
+                </div>
               </div>
             </div>
             <div className="face back">{coverScreen(false)}</div>
@@ -548,6 +613,9 @@ export default function Phone() {
           <div className="half right">
             <div className="screen dim">
               <Wallpaper offset={INNER_W / 2} width={INNER_W} height={INNER_H} />
+              <div className="frost">
+                <Wallpaper offset={INNER_W / 8} width={INNER_W / 4} height={INNER_H / 4} />
+              </div>
             </div>
           </div>
 
