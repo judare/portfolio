@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" >
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e5e9"/><stop offset="1" stop-color="#c9cdd3"/></linearGradient></defs>
+  <rect width="100" height="100" fill="url(#g)"/>
+  <g transform="translate(16.6 4.2) scale(0.108)">
+  <path d="M106.7 384.6 L293.3 280.6 Q330.0 260.2 330.0 302.2 L330.0 540.2 Q330.0 582.2 293.3 602.6 L106.7 706.6 Q70.0 727.0 70.0 685.0 L70.0 447.0 Q70.0 405.0 106.7 384.6Z" fill="#84d3cc"/>
+  <path d="M269.7 194.6 L501.3 65.6 Q538.0 45.1 538.0 87.1 L538.0 303.1 Q538.0 345.1 501.3 365.6 L269.7 494.6 Q233.0 515.0 233.0 473.0 L233.0 257.0 Q233.0 215.0 269.7 194.6Z" fill="#86d293"/>
+  <path d="M214.7 479.6 L445.3 351.1 Q482.0 330.7 482.0 372.7 L482.0 590.7 Q482.0 632.7 445.3 653.1 L214.7 781.6 Q178.0 802.0 178.0 760.0 L178.0 542.0 Q178.0 500.0 214.7 479.6Z" fill="#5aa1db"/>
+  <path d="M88 378 C 180 380, 280 420, 343 505 L 548 240 C 470 330, 390 470, 350 740 C 320 600, 230 440, 88 378 Z" fill="#fff"/>
+  <circle cx="318" cy="380" r="58" fill="#fff"/>
+  <path d="M190 358 L 258 300 L 420 300 L 352 358 Z" fill="#fff"/>
+  <path d="M226 356 L 268 398" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -36,4 +36,5 @@ Also known as "judare" (GitHub: https://github.com/judare). Based in Colombia wi
 
 - [Email](mailto:juan@blokay.com): juan@blokay.com
 - [GitHub](https://github.com/judare)
-- [Website](https://judare.com/)
+- [Website](https://judare.com/): an interactive phone; every app is something I built
+- [Classic version](https://judare.com/classic/): the same story as a plain page
