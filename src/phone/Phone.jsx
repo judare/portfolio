@@ -1,26 +1,30 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Glass from "./Glass.jsx";
 import Wallpaper from "./Wallpaper.jsx";
+import Chassis from "./Chassis.jsx";
+import BigClock from "./BigClock.jsx";
 import { appIcons } from "./icons.jsx";
 import { clock, fmt, useNow } from "./time.js";
-import { ProfileWidget, ClockWidget, CountriesWidget, StatsWidget, WeatherWidget, NotesWidget, PhotoWidget, FindMeWidget, WeatherApp } from "./widgets.jsx";
+import { ProfileWidget, ClockWidget, CountriesWidget, StatsWidget, WeatherWidget, NotesWidget, PhotoWidget, FindMeWidget, MusicWidget, WeatherApp } from "./widgets.jsx";
 import { ProjectApp, NotesApp, MailApp, CalendarApp, SettingsApp, NetflixApp, MusicApp, AiApp, SafariApp } from "./apps.jsx";
 import MapsApp from "./MapsApp.jsx";
 import { byId } from "../data.js";
 
 /**
- * iPhone Fold proportions (leaked CAD: 120.6 × 83.8 mm folded, 120.6 × 167.6 mm open; inner 7.8" 2713×1920,
- * cover 5.5" 2088×1422) at ~5.2 px/mm. Book fold: hinge edges straight, only the outer corners round,
- * and no visible crease on the inner display.
+ * iPhone Duo proportions (Apple's specs: 164.6 × 117.8 mm open, 84.1 × 117.8 mm closed; inner 2670×1878,
+ * cover 1398×2034) at 5.39 px/mm. Borders measured on Apple's photos. Book fold: hinge edges straight,
+ * only the outer corners round, and no visible crease on the inner display.
  */
-const HALF = 436, DH = 628, B = 10;
-const INNER_W = 2 * HALF - 2 * B, INNER_H = DH - 2 * B; // 852 × 608 (≈1.41:1)
-const COVER_H = DH - 2 * B; // cover 416 × 608 (≈0.68:1)
+const HALF = 444, DH = 636;
+const INNER_W = 852, INNER_H = 600; // 1.42:1, an 18 px border all around
+const COVER_W = 418, COVER_H = 606; // 0.69:1
+const LAND_W = 861; // the wallpaper at the cover's height
+const COVER_X = (LAND_W - COVER_W) / 2;
 const UNFOLD_MS = 1050;
 
 const NAMES = { maps: "Maps", mail: "Mail", notes: "Notes", safari: "Safari", settings: "Settings", github: "GitHub", calendar: "Calendar", netflix: "Netflix", ytmusic: "YT Music", claude: "Claude", chatgpt: "ChatGPT" };
 const appName = (id) => byId[id]?.short || byId[id]?.name || NAMES[id];
-const APPS = ["talkia", "bemovil", "blokay", "fragua", "condor", "pronty", "refacil", "blackbozz", "parexton", "ases", "calendar", "settings", "github"];
+const APPS = ["talkia", "bemovil", "blokay", "fragua", "condor", "pronty", "refacil", "blackbozz", "parexton", "ases", "calendar", "settings", "github", "netflix", "claude", "chatgpt"];
 const DOCK = ["mail", "maps", "notes", "safari"];
 const DARK_APPS = ["weather", "netflix", "ytmusic"];
 
@@ -28,9 +32,9 @@ const DARK_APPS = ["weather", "netflix", "ytmusic"];
 function useLayout() {
   const get = () => {
     const w = innerWidth, h = innerHeight;
-    if (w >= 760 && h >= 480) return { mode: "fold", s: Math.min(0.95, (h - 150) / DH, (w - 160) / (2 * HALF)) };
+    if (w >= 760 && h >= 480) return { mode: "fold", s: Math.min(1.1, (h - 130) / DH, (w - 120) / (2 * HALF)) };
     if (w <= 520) return { mode: "phone", bare: true, s: 1 };
-    return { mode: "phone", s: Math.min(0.95, (h - 120) / DH, (w - 60) / HALF) };
+    return { mode: "phone", s: Math.min(1.1, (h - 110) / DH, (w - 60) / HALF) };
   };
   const [l, setL] = useState(get);
   useEffect(() => {
@@ -41,50 +45,28 @@ function useLayout() {
   return l;
 }
 
-const StatusIcons = () => (
-  <span className="sb-icons">
-    <svg width="17" height="11" viewBox="0 0 18 12">
-      <rect x="0" y="8" width="3" height="4" rx="1" />
-      <rect x="5" y="5.5" width="3" height="6.5" rx="1" />
-      <rect x="10" y="3" width="3" height="9" rx="1" />
-      <rect x="15" y="0" width="3" height="12" rx="1" />
-    </svg>
-    <svg width="15" height="11" viewBox="0 0 16 12">
-      <path d="M8 2.4c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .6 10.4 10.4 0 0 0 .8 3.5L2 4.8a8.6 8.6 0 0 1 6-2.4Zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.7 6.7 0 0 0 8 4.2c-1.8 0-3.4.7-4.6 1.8l1.2 1.3C5.5 6.5 6.7 6 8 6Zm0 3.5L10 7.6a3 3 0 0 0-4 0L8 9.5Z" />
-    </svg>
-    <svg width="25" height="12" viewBox="0 0 27 13">
-      <rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4" />
-      <rect x="2" y="2" width="17" height="9" rx="2" />
-      <path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" opacity=".45" />
-    </svg>
-  </span>
-);
-/** iPhone style on the cover (time left, icons right); iPadOS style inside (time + date left) */
-function StatusBar({ time = true, dark, wide }) {
-  useNow(wide ? 60_000 : 1000);
-  return (
-    <div className={`status ${dark ? "dark" : ""} ${wide ? "wide" : ""}`}>
-      <span className="sb-time">{time ? clock() : ""}</span>
-      <StatusIcons />
-    </div>
-  );
-}
-
-/** Open display, top right (like iPadOS on the fold): punch-hole camera, the time under it and a Wi-Fi control */
-function CornerStatus({ dark }) {
+/**
+ * The Duo's status bar is a column in the top right corner, on both displays: the time and one ring that is
+ * battery (arc), Wi-Fi (center) and signal (dots). On the cover it hangs below the camera; inside, the camera is
+ * under the display, a barely visible disc.
+ */
+function CornerStatus({ dark, time = true, cover }) {
   useNow(1000);
   return (
-    <div className={`corner ${dark ? "dark" : ""}`} aria-hidden="true">
-      <span className="corner-cam" />
-      <span className="corner-time">{clock()}</span>
-      <svg className="corner-wifi" viewBox="0 0 40 40">
-        <path d="M9.4 30.6A15 15 0 1 1 30.6 30.6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" opacity=".95" />
-        <path d="M20 15.5c2.6 0 5 1 6.8 2.7l-1.5 1.5a7.5 7.5 0 0 0-10.6 0l-1.5-1.5A9.6 9.6 0 0 1 20 15.5Zm0 4.4c1.4 0 2.6.5 3.6 1.4L22.1 23a3 3 0 0 0-4.2 0l-1.5-1.6c1-.9 2.2-1.5 3.6-1.5Zm0 4.3 1.3 1.3L20 26.8l-1.3-1.3 1.3-1.3Z" fill="currentColor" />
-        <circle cx="15" cy="35" r="1.3" fill="currentColor" />
-        <circle cx="20" cy="36.2" r="1.3" fill="currentColor" />
-        <circle cx="25" cy="35" r="1.3" fill="currentColor" opacity=".5" />
-      </svg>
-    </div>
+    <>
+      <div className={`corner ${dark ? "dark" : ""} ${cover ? "on-cover" : ""}`} aria-hidden="true">
+        {time && <span className="corner-time">{clock()}</span>}
+        <svg className="corner-wifi" viewBox="0 0 40 40" fill="currentColor">
+          <path d="M5.6 29A17 17 0 1 1 34.4 29" fill="none" stroke="currentColor" strokeWidth="2.9" strokeLinecap="round" />
+          <path d="M20 12.6c3.4 0 6.5 1.3 8.8 3.5l-1.8 1.9a10.1 10.1 0 0 0-14 0l-1.8-1.9a12.7 12.7 0 0 1 8.8-3.5Zm0 5.2c2 0 3.8.8 5.2 2l-1.8 1.9a4.9 4.9 0 0 0-6.8 0l-1.8-1.9a7.5 7.5 0 0 1 5.2-2Zm0 5.1c.7 0 1.3.2 1.7.7L20 25.4l-1.7-1.8c.4-.5 1-.7 1.7-.7Z" />
+          <circle cx="10.25" cy="33.9" r="1.7" />
+          <circle cx="16.5" cy="36.6" r="1.7" />
+          <circle cx="23.5" cy="36.6" r="1.7" />
+          <circle cx="29.75" cy="33.9" r="1.7" />
+        </svg>
+      </div>
+      {!cover && <span className="under-cam" aria-hidden="true" />}
+    </>
   );
 }
 
@@ -112,17 +94,17 @@ function Camera({ open, onClick }) {
   );
 }
 
-/** Lock screen: drag up (or tap) to unlock */
 /** The lock screen time, tall and thin, tucked behind the mountains of the wallpaper */
 function DepthClock({ show }) {
   useNow(1000);
   return (
     <div className={`depth-clock ${show ? "" : "gone"}`} aria-hidden="true">
-      <span>{clock()}</span>
+      <BigClock time={clock()} />
     </div>
   );
 }
 
+/** Lock screen: drag up (or tap) to unlock */
 function LockScreen({ onUnlock, hidden }) {
   useNow(1000);
   const ref = useRef(null);
@@ -154,7 +136,7 @@ function LockScreen({ onUnlock, hidden }) {
   return (
     <div ref={ref} className={`lock ${hidden ? "away" : ""}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       <div className="lock-top">
-        <div className="date">{fmt({ weekday: "long", month: "long", day: "numeric" })}</div>
+        <div className="date">{fmt({ weekday: "short", month: "short", day: "numeric" }).replace(",", "")}</div>
         <div className="big">{clock()}</div>
         <div className="lock-widgets">
           <Glass radius={30} bezel={12} strength={22} className="lw round">
@@ -183,7 +165,7 @@ function LockScreen({ onUnlock, hidden }) {
       <div className="lock-bottom">
         <Glass radius={23} bezel={10} strength={18} className="round-btn">
           <svg viewBox="0 0 24 24">
-            <path d="M9 2h6l-1 5h3l-7 15 1-9H7l2-11Z" />
+            <path d="M7.5 2h9a.8.8 0 0 1 .8.8V4.5H6.7V2.8a.8.8 0 0 1 .8-.8ZM6.7 6h10.6c0 2-.8 3-1.7 4.1-.5.6-.8 1.2-.8 2V21a1.2 1.2 0 0 1-1.2 1.2h-3.2A1.2 1.2 0 0 1 9.2 21v-8.9c0-.8-.3-1.4-.8-2C7.5 9 6.7 8 6.7 6ZM12 11.6a1.1 1.1 0 0 0-1.1 1.1v1.8a1.1 1.1 0 0 0 2.2 0v-1.8a1.1 1.1 0 0 0-1.1-1.1Z" />
           </svg>
         </Glass>
         <span className="hint">Swipe up to open</span>
@@ -192,6 +174,7 @@ function LockScreen({ onUnlock, hidden }) {
             <path d="M9 4 7.6 6H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-2.6L15 4H9Zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" />
           </svg>
         </Glass>
+        <span className="lock-bar" />
       </div>
     </div>
   );
@@ -234,7 +217,7 @@ function AppIcon({ id, i, onOpen, onLongPress, badge, label = true }) {
 
 function Dock({ onOpen, onLongPress, recent, vertical }) {
   return (
-    <Glass radius={vertical ? 26 : 30} bezel={18} strength={40} className={`dock ${vertical ? "vertical" : ""}`}>
+    <Glass radius={vertical ? 24 : 30} bezel={vertical ? 14 : 18} strength={40} className={`dock ${vertical ? "vertical" : ""}`}>
       {DOCK.map((id, i) => (
         <AppIcon key={id} id={id} i={20 + i} onOpen={onOpen} onLongPress={onLongPress} badge={id === "mail" ? 1 : 0} label={false} />
       ))}
@@ -249,7 +232,7 @@ function Dock({ onOpen, onLongPress, recent, vertical }) {
 }
 
 /** Opens apps full screen with the iOS zoom out of the icon; closing zooms back into it */
-function AppHost({ app, onClose, onOpen, onBack, hostRef, wide }) {
+function AppHost({ app, onClose, onOpen, onBack, hostRef, wide, rail }) {
   const el = useRef(null);
   const [shown, setShown] = useState(app);
   const [closing, setClosing] = useState(false);
@@ -322,7 +305,7 @@ function AppHost({ app, onClose, onOpen, onBack, hostRef, wide }) {
   return (
     <div ref={el} className={`app ${id === "maps" || id === "weather" || id === "netflix" || id === "ytmusic" || id === "claude" || id === "chatgpt" || id === "safari" || (wide && (byId[id] || id === "notes")) ? "full" : ""} ${wide ? "wide" : ""}`}>
       <div className="app-scroll">{body}</div>
-      {wide && id !== "maps" && id !== "mail" && <AppRail id={id} onClose={onClose} key={id} />}
+      {(wide || rail) && id !== "maps" && id !== "mail" && <AppRail id={id} onClose={onClose} key={id} />}
     </div>
   );
 }
@@ -683,11 +666,19 @@ export default function Phone() {
       Done
     </Glass>
   );
+  const search = (
+    <Glass as="button" radius={22} bezel={10} strength={18} className="search-btn" aria-label="Search" onClick={() => p.open("maps")}>
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+        <circle cx="8.5" cy="8.5" r="5.5" />
+        <path d="m13 13 4 4" />
+      </svg>
+    </Glass>
+  );
   const homeBar = unlocked && (appOpen || p.jiggle) && <HomeBar onClick={() => (p.jiggle ? p.setJiggle(false) : p.close())} dark={appOpen && !DARK_APPS.includes(p.app.id)} />;
   const coverScreen = (interactive) => (
     <div className="screen cover">
-      <Wallpaper offset={210} width={800} height={COVER_H} clock={<DepthClock show />} />
-      <StatusBar time={false} />
+      <Wallpaper offset={COVER_X} width={LAND_W} height={COVER_H} clock={<DepthClock show />} />
+      <CornerStatus cover time={false} />
       <Camera open={interactive && p.live} onClick={() => p.setLive((x) => !x)} />
       <LockScreen onUnlock={p.unlock} />
       {interactive && <VolumeHUD v={vol} />}
@@ -696,31 +687,36 @@ export default function Phone() {
 
   // ---------- folded: used as a phone on its cover screen ----------
   if (!fold) {
+    const photo = <PhotoWidget src="/family.jpg" alt="Juan with Jessica and Martín at the Colosseum" title="Rome" sub="WITH JESSICA AND MARTÍN · DEC 2024" position="53% 30%" onClick={() => p.open("maps")} />;
     const pages = [
       <div className="page" key="p1">
         <ProfileWidget onOpen={p.open} />
-        {icons(APPS.slice(0, 12), 1)}
+        {icons(APPS, 1)}
       </div>,
       <div className="page" key="p2">
         <ClockWidget onOpen={p.open} />
-        <CountriesWidget onOpen={p.open} />
-        <StatsWidget />
-        {icons([...APPS.slice(12), "netflix", "ytmusic", "claude", "chatgpt"], 4)}
+        <CountriesWidget flat onOpen={p.open} />
+        <StatsWidget flat />
+        <NotesWidget onOpen={p.open} />
+        <MusicWidget onOpen={p.open} />
       </div>,
       <div className="page" key="p3">
         <WeatherWidget onOpen={p.open} />
-        <NotesWidget onOpen={p.open} />
+        <FindMeWidget onOpen={p.open} />
+        {photo}
       </div>,
     ];
     return (
       <div className={`stage ${layout.bare ? "bare" : ""}`}>
         <div className="scene" style={{ width: layout.bare ? "100vw" : HALF * layout.s, height: layout.bare ? "100dvh" : DH * layout.s }}>
           <div className="device folded" style={{ "--sc": layout.s }}>
+            <i className="spine" aria-hidden="true" />
+            <Chassis kind="cover" />
             <VolumeButtons v={vol} />
             <button className="hw power" onClick={() => (unlocked ? p.lock() : p.unlock())} aria-label="Lock" />
-            <div className={`screen cover ${unlocked ? "" : "locked"} ${p.jiggle ? "jiggle" : ""} ${appOpen ? "in-app" : ""}`} ref={hostRef}>
-              <Wallpaper offset={210} width={800} height={COVER_H} clock={<DepthClock show={!unlocked} />} />
-              <StatusBar dark={appOpen && p.app.id !== "maps" && !DARK_APPS.includes(p.app.id)} time={unlocked} />
+            <div className={`screen cover ${layout.bare ? "" : "duo"} ${unlocked ? "" : "locked"} ${p.jiggle ? "jiggle" : ""} ${appOpen ? "in-app" : ""}`} ref={hostRef}>
+              <Wallpaper offset={COVER_X} width={LAND_W} height={COVER_H} clock={<DepthClock show={!unlocked} />} />
+              <CornerStatus cover dark={appOpen && !DARK_APPS.includes(p.app.id)} time={unlocked} />
               <Camera open={p.live} onClick={() => p.setLive((x) => !x)} />
               <div className="home">
                 <Pager className="pages" page={page} setPage={setPage}>
@@ -731,10 +727,11 @@ export default function Phone() {
                     <i key={i} className={i === page ? "on" : ""} />
                   ))}
                 </div>
-                <Dock onOpen={p.open} onLongPress={p.startJiggle} />
+                <Dock vertical={!layout.bare} onOpen={p.open} onLongPress={p.startJiggle} />
+                {!layout.bare && search}
               </div>
               {done}
-              <AppHost app={p.app} onClose={p.close} onOpen={p.openFromApp} onBack={p.back} hostRef={hostRef} />
+              <AppHost app={p.app} onClose={p.close} onOpen={p.openFromApp} onBack={p.back} hostRef={hostRef} rail={!layout.bare} />
               <LockScreen onUnlock={p.unlock} hidden={unlocked} />
               {homeBar}
               <VolumeHUD v={vol} />
@@ -753,9 +750,11 @@ export default function Phone() {
     <div className="stage">
       <div className="scene" style={{ width: 2 * HALF * s, height: DH * s }}>
         <div className={`fold ${p.phase}`} style={{ "--shift": `${closed ? -(HALF * s) / 2 : 0}px`, "--sc": s, "--ms": `${UNFOLD_MS}ms` }}>
+          <i className="spine" aria-hidden="true" />
           {/* the two halves, only for the fold animation: the left one folds over the right; its back is the cover */}
           <div className="half left">
             <div className="face front">
+              <Chassis kind="left" />
               <div className="screen dim">
                 <Wallpaper offset={0} width={INNER_W} height={INNER_H} />
                 <div className="frost">
@@ -763,9 +762,13 @@ export default function Phone() {
                 </div>
               </div>
             </div>
-            <div className="face back">{coverScreen(false)}</div>
+            <div className="face back">
+              <Chassis kind="cover" />
+              {coverScreen(false)}
+            </div>
           </div>
           <div className="half right">
+            <Chassis kind="right" />
             <div className="screen dim">
               <Wallpaper offset={INNER_W / 2} width={INNER_W} height={INNER_H} />
               <div className="frost">
@@ -774,8 +777,9 @@ export default function Phone() {
             </div>
           </div>
 
-          {/* open: one flat 852×608 display across both halves, apps open full screen */}
+          {/* open: one flat 852×600 display across both halves, apps open full screen */}
           <div className={`inner-flat ${p.phase === "open" ? "on" : ""}`}>
+            <Chassis kind="open" />
             <VolumeButtons v={vol} />
             <button className="hw power" onClick={p.lock} aria-label="Fold" />
             <div className={`screen inner ${p.jiggle ? "jiggle" : ""} ${appOpen ? "in-app" : ""}`} ref={hostRef}>
@@ -793,12 +797,12 @@ export default function Phone() {
                   </div>
                   <div className="hpage">
                     <PhotoWidget src="/elon.jpg" alt="Elon, Juan's Bernese mountain dog" title="Elon" sub="MY BERNESE · JAN 2025" position="50% 60%" onClick={() => p.open("notes", "about")} />
-                    <div className="rpage">
+                    <div className="rpage tall">
                       <ClockWidget onOpen={p.open} />
                       <CountriesWidget flat onOpen={p.open} />
                       <StatsWidget flat />
-                      <NotesWidget size="m" onOpen={p.open} />
-                      {icons(["netflix", "ytmusic", "claude", "chatgpt"], 20)}
+                      <NotesWidget onOpen={p.open} />
+                      <MusicWidget onOpen={p.open} />
                     </div>
                   </div>
                 </Pager>
@@ -808,12 +812,7 @@ export default function Phone() {
                   ))}
                 </div>
                 <Dock vertical onOpen={p.open} onLongPress={p.startJiggle} />
-                <Glass as="button" radius={22} bezel={10} strength={18} className="search-btn" aria-label="Search" onClick={() => p.open("maps")}>
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                    <circle cx="8.5" cy="8.5" r="5.5" />
-                    <path d="m13 13 4 4" />
-                  </svg>
-                </Glass>
+                {search}
               </div>
               {done}
               <AppHost app={p.app} onClose={p.close} onOpen={p.openFromApp} onBack={p.back} hostRef={hostRef} wide />
@@ -825,6 +824,7 @@ export default function Phone() {
 
           {/* closed: the cover, flat (not in 3D) so Liquid Glass renders */}
           <div className="cover-flat">
+            <Chassis kind="cover" />
             <VolumeButtons v={vol} />
             <button className="hw power" onClick={p.unlock} aria-label="Unlock" />
             {coverScreen(true)}

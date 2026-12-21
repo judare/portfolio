@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Glass from "./Glass.jsx";
 import { parts } from "./time.js";
-import { beliefs, countryCodes } from "../data.js";
+import { beliefs, countryCodes, songs } from "../data.js";
 
 function W({ size = "s", glass = true, className = "", onClick, children, label }) {
   const props = { className: `widget ${size} ${className}`, onClick, role: onClick ? "button" : undefined, "aria-label": label };
@@ -256,6 +256,16 @@ export const PhotoWidget = ({ src, alt, title, sub, position = "50% 50%", onClic
         <path d="M3 1.8v8.4L10 6Z" />
       </svg>
     </span>
+  </button>
+);
+
+/** Recently played, like Apple Music's small widget */
+export const MusicWidget = ({ onOpen }) => (
+  <button className="widget s w-music" onClick={() => onOpen("ytmusic")} aria-label="Music I like">
+    <img src={`/music/${songs[0].id}.jpg`} alt="" />
+    <small>Liked</small>
+    <b>{songs[0].title}</b>
+    <span>{songs[0].artist}</span>
   </button>
 );
 

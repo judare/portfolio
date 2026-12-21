@@ -3,7 +3,11 @@
 export const TZ = "America/Bogota";
 export const EMAIL = "juan@blokay.com";
 
-/** Companies and projects, newest first. `icon` describes the app icon on the phone. */
+/**
+ * Companies and projects, newest first.
+ * Only on the phone: `cover` (background; `ink: "dark"` when it is a light one), `shot` (its real product, in
+ * public/shots), `stats` (big figures) and `points` (the story without the figures; `items` when missing).
+ */
 export const projects = [
   {
     id: "talkia",
@@ -13,6 +17,8 @@ export const projects = [
     role: "Founder",
     years: "Now",
     tint: "#1c1c1e",
+    cover: "linear-gradient(170deg, #35353a, #0b0b0d 70%)",
+    shot: true,
     description: "AI employees that make calls, answer WhatsApp and keep the CRM up to date.",
     items: [
       "Started as a chat widget, became a team of AI employees",
@@ -29,6 +35,10 @@ export const projects = [
     role: "CPTO",
     years: "2024 – now",
     tint: "#3d1a78",
+    cover: "linear-gradient(165deg, #7a3fe0, #35116f 75%)",
+    shot: true,
+    stats: [["20K+", "active merchants"], ["$30M", "a month"]],
+    points: ["Joined in 2024 as Chief Growth Officer", "Now running product and technology"],
     description: "Digital services for small retailers across Colombia.",
     items: ["Joined in 2024 as Chief Growth Officer", "Now running product and technology", "20K+ active merchants, $30M a month"],
     kind: "work",
@@ -41,6 +51,9 @@ export const projects = [
     role: "Founder",
     years: "2024 – now",
     tint: "#161616",
+    cover: "linear-gradient(165deg, #ffffff, #cfd3da)",
+    ink: "dark",
+    shot: true,
     description: "Internal tools built from SQL blocks. No deploys, no frontend.",
     items: ["Rust sandbox, Node backend", "Every customer is a fintech", "Bemovil runs all database access through it"],
     kind: "work",
@@ -52,6 +65,9 @@ export const projects = [
     role: "CEO, co-founder",
     years: "2022 – 2024",
     tint: "#4c3fd6",
+    cover: "linear-gradient(160deg, #6a60f5, #2b2670 80%)",
+    stats: [["$100K", "raised from Platanus"], ["$2M", "GMV"], ["1,000", "merchants"]],
+    points: ["Payments for restaurants and bars came first", "Then, helping small retailers sell more", "Sold to Bemovil in 2024"],
     description: "Started as payments for restaurants and bars, ended up helping small retailers sell more.",
     items: ["Raised $100K from Platanus", "$2M GMV, 1,000 merchants", "Sold to Bemovil in 2024"],
     kind: "work",
@@ -64,6 +80,10 @@ export const projects = [
     role: "CTO, co-founder",
     years: "2019 – 2022",
     tint: "#0a0a0a",
+    cover: "linear-gradient(165deg, #12c4ea, #04506b 80%)",
+    shot: true,
+    stats: [["10M+", "transactions a month"]],
+    points: ["Built the payments stack from zero", "Hired and ran the dev team"],
     description: "Payments for micro-retailers in Colombia.",
     items: ["Built the payments stack from zero", "10M+ transactions a month", "Hired and ran the dev team"],
     kind: "work",
@@ -75,6 +95,7 @@ export const projects = [
     role: "CTO, co-founder",
     years: "2018 – 2019",
     tint: "#111111",
+    cover: "linear-gradient(160deg, #4aa8dc, #123247 60%, #0a0d10)",
     description: "A small software shop doing B2B projects.",
     items: ["Ran engineering", "Built our own dev tools", "JavaScript all the way"],
     kind: "work",
@@ -87,6 +108,7 @@ export const projects = [
     role: "Developer, then architect",
     years: "2017 – 2018",
     tint: "#1f4fa3",
+    cover: "linear-gradient(160deg, #4f93e6, #143a80 80%)",
     description: "Software factory for clients in Latin America.",
     items: ["Fullstack (PHP, JS)", "Promoted to architect", "Led my first client project"],
     kind: "work",
@@ -98,6 +120,7 @@ export const projects = [
     role: "Co-founder, at 17",
     years: "2015 – 2016",
     tint: "#1f8a5b",
+    cover: "linear-gradient(160deg, #6fd3a8, #11704d 80%)",
     description: "My first software business: a platform for schools.",
     items: ["Attendance, SMS to parents, ID cards, enrollment", "Used by real schools, like IED Juan XXIII", "Built it while still in school"],
     kind: "work",
@@ -111,6 +134,10 @@ export const projects = [
     role: "My own dev workspace for macOS",
     years: "2026",
     tint: "#e5383b",
+    cover: "linear-gradient(165deg, #ff5a4f, #8d1218 80%)",
+    shot: true,
+    stats: [["<1 s", "to open"], ["50 MB", "of RAM, idle"]],
+    points: ["Rust + GPUI, no Electron", "Built around Claude Code, with its own MCP server", "WhatsApp, SSH, dev servers and focus mode inside"],
     description: "Terminal, editor, Git, Claude Code, servers and focus tools in one native window.",
     items: [
       "Rust + GPUI, no Electron: opens in under a second",
@@ -130,6 +157,9 @@ export const projects = [
     role: "Open source, against fraud",
     years: "2026",
     tint: "#c21f26",
+    cover: "linear-gradient(165deg, #fbf3ec, #eccfc2)",
+    ink: "dark",
+    shot: true,
     description: "Free, invisible protection against phishing and malware, for people nobody else protects.",
     items: [
       "Starting in Colombia and Ecuador",

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { browse, frameable, host } from "./browse.js";
 import { appIcons } from "./icons.jsx";
 import { fmt } from "./time.js";
@@ -17,165 +17,139 @@ const Back = ({ label, onClick }) => (
     {label}
   </button>
 );
-const Check = () => (
-  <span className="check">
-    <svg viewBox="0 0 12 12">
-      <path d="M2.5 6.2 5 8.6l4.5-5" />
-    </svg>
-  </span>
-);
 export const Icon = ({ id, className = "" }) => {
   const I = appIcons[id];
   return <span className={`squircle ${className}`}>{I && <I />}</span>;
 };
 
-/** "$2M GMV, 1,000 merchants" → big "$2M" + "GMV, 1,000 merchants" */
-function splitFigure(text) {
-  const m = text.match(/^(\$?\d[\d.,]*\s?[KMB]?\+?)\s+(.*)$/);
-  return m ? { fig: m[1], rest: m[2] } : null;
+/** The project in its own color: icon, name, what it is and, when it exists, the real product rising from the bottom */
+function ProjectCover({ p }) {
+  return (
+    <section className={`pj-cover ${p.ink === "dark" ? "ink-dark" : ""} ${p.shot ? "" : "no-shot"}`} style={{ background: p.cover }}>
+      <div className="pj-head">
+        <Icon id={p.id} className="pj-ico" />
+        {p.url && (
+          <a className="pj-open" href={p.url} target="_blank" rel="noopener" aria-label={`Open ${p.linkLabel || host(p.url)}`}>
+            {p.linkLabel ? "GitHub" : host(p.url)}
+          </a>
+        )}
+      </div>
+      <h2>{p.name}</h2>
+      <p>{p.description}</p>
+      {p.shot ? (
+        <div className="pj-shot">
+          <img src={`/shots/${p.id}.webp`} alt={`${p.name}, the product`} draggable="false" />
+        </div>
+      ) : (
+        <div className="pj-mark" aria-hidden="true">
+          <Icon id={p.id} />
+        </div>
+      )}
+    </section>
+  );
 }
 
-/** Open display: two panes, like an iPad app detail. Left: the project's cover. Right: what happened there. */
-function ProjectWide({ id, onOpen }) {
-  const p = byId[id];
-  const others = projects.filter((x) => x.id !== id);
+const THIS_YEAR = +fmt({ year: "numeric" });
+/** "2019 – 2022" → [2019, 2022]; "2024 – now" and "Now" run to the present */
+const span = (years) => {
+  const ys = (years.match(/\d{4}/g) || [THIS_YEAR]).map(Number);
+  return [ys[0], /now/i.test(years) ? THIS_YEAR : ys[ys.length - 1]];
+};
+/** Every project as a bar, packed in as few rows as possible */
+const career = (() => {
+  const ends = [];
+  const bars = projects
+    .map((p) => ({ p, from: span(p.years)[0], to: span(p.years)[1] }))
+    .sort((a, b) => a.from - b.from || b.to - a.to)
+    .map((b) => {
+      let row = ends.findIndex((e) => e <= b.from && b.from !== b.to);
+      if (row < 0) row = ends.length;
+      ends[row] = b.to + (b.from === b.to ? 1 : 0);
+      return { ...b, row };
+    });
+  return { bars, rows: ends.length, from: Math.min(...bars.map((b) => b.from)) };
+})();
+
+function Career({ id, onOpen }) {
+  const { bars, rows, from } = career;
+  const total = THIS_YEAR + 1 - from;
+  const x = (y) => `${((y - from) / total) * 100}%`;
   return (
-    <div className="pw" style={{ "--tint": p.tint }}>
-      <section className="pw-cover">
-        <div className="pw-glow" />
-        <Icon id={id} className="pw-ico" />
-        <h2>{p.name}</h2>
-        <div className="pw-sub">
-          {p.role} · {p.years}
-        </div>
-        <p className="pw-lead">{p.description}</p>
-        <div className="pw-actions">
-          {p.url ? (
-            <a className="btn-pill" href={p.url} target="_blank" rel="noopener">
-              Open {p.linkLabel ? "on GitHub" : host(p.url)} ↗
-            </a>
-          ) : (
-            <span className="btn-pill ghost">Part of my story</span>
-          )}
-        </div>
-      </section>
-      <section className="pw-side">
-        <div className="pw-title">Highlights</div>
-        <div className="pw-cards">
-          {p.items.map((it, i) => {
-            const f = splitFigure(it);
-            return (
-              <div className={`pw-card ${f ? "fig" : ""}`} key={it} style={{ "--i": i }}>
-                {f ? (
-                  <>
-                    <b>{f.fig}</b>
-                    <span>{f.rest}</span>
-                  </>
-                ) : (
-                  <>
-                    <Check />
-                    <span>{it}</span>
-                  </>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <div className="pw-title">Info</div>
-        <div className="group">
-          <div className="cell">
-            <span className="c-body">
-              <span className="c-text">Role</span>
-              <span className="c-val">{p.role}</span>
-            </span>
-          </div>
-          <div className="cell">
-            <span className="c-body">
-              <span className="c-text">Years</span>
-              <span className="c-val">{p.years}</span>
-            </span>
-          </div>
-          {p.url && (
-            <a className="cell" href={p.url} target="_blank" rel="noopener">
-              <span className="c-body">
-                <span className="c-text">Website</span>
-                <span className="c-val">{p.linkLabel || host(p.url)}</span>
-                <Chev />
-              </span>
-            </a>
-          )}
-        </div>
-        <div className="pw-title">More of my work</div>
-        <div className="pw-more">
-          {others.map((o) => (
-            <button key={o.id} className="pw-other" onClick={() => onOpen(o.id)}>
-              <Icon id={o.id} className="mini" />
-              <span>{o.short || o.name}</span>
-            </button>
-          ))}
-        </div>
-      </section>
+    <div className="pj-career">
+      <div className="pj-bars" style={{ height: rows * 14 - 4 }}>
+        {bars.map(({ p, from: a, to: b, row }) => (
+          <button
+            key={p.id}
+            className={p.id === id ? "on" : ""}
+            style={{ left: x(a), width: `calc(${((Math.max(b === THIS_YEAR ? b + 1 : b, a + 1) - a) / total) * 100}% - 3px)`, top: row * 14 }}
+            onClick={() => p.id !== id && onOpen(p.id)}
+            aria-label={`${p.name}, ${p.years}`}
+            title={p.name}
+          />
+        ))}
+      </div>
+      <div className="pj-years" aria-hidden="true">
+        <span>{from}</span>
+        <span>{THIS_YEAR}</span>
+      </div>
     </div>
   );
 }
 
-export function ProjectApp({ id, wide, onOpen }) {
-  if (wide) return <ProjectWide id={id} onOpen={onOpen} />;
-  const p = byId[id];
+/** What happened there: my role, the figures, the story, where it falls in time, and the way to the rest */
+function ProjectStory({ p, onOpen }) {
   return (
-    <div className="p-app" style={{ "--tint": p.tint }}>
-      <div className="p-hero">
-        <Icon id={id} className="p-ico" />
-        <h2>{p.name}</h2>
-        <div className="p-sub">
-          {p.role} · {p.years}
+    <>
+      <div className="pj-years-big">{p.years === "Now" ? "Today" : p.years}</div>
+      <h3 className="pj-role">{p.role}</h3>
+      {p.stats && (
+        <div className="pj-stats">
+          {p.stats.map(([n, label]) => (
+            <div key={label}>
+              <b>{n}</b>
+              <span>{label}</span>
+            </div>
+          ))}
         </div>
-        <div className="p-actions">
-          {p.url ? (
-            <a className="btn-pill" href={p.url} target="_blank" rel="noopener">
-              Open {p.linkLabel ? "on GitHub" : host(p.url)} ↗
-            </a>
-          ) : (
-            <span className="btn-pill ghost">Part of my story</span>
-          )}
-        </div>
-      </div>
-      <p className="p-lead">{p.description}</p>
-      <div className="group-title">Highlights</div>
-      <div className="group p-list">
-        {p.items.map((it, i) => (
-          <div className="cell" key={it} style={{ "--i": i }}>
-            <Check />
-            <span className="c-body">
-              <span className="c-text">{it}</span>
-            </span>
-          </div>
+      )}
+      <ul className="pj-points">
+        {(p.points || p.items).map((it, i) => (
+          <li key={it} style={{ "--i": i }}>
+            {it}
+          </li>
         ))}
+      </ul>
+      <h4 className="pj-title">My path</h4>
+      <Career id={p.id} onOpen={onOpen} />
+      <h4 className="pj-title">More of my work</h4>
+      <div className="pj-more">
+        {projects
+          .filter((o) => o.id !== p.id)
+          .map((o) => (
+            <button key={o.id} onClick={() => onOpen(o.id)}>
+              <Icon id={o.id} />
+              <span>{o.short || o.name}</span>
+            </button>
+          ))}
       </div>
-      <div className="group-title">Info</div>
-      <div className="group">
-        <div className="cell">
-          <span className="c-body">
-            <span className="c-text">Role</span>
-            <span className="c-val">{p.role}</span>
-          </span>
-        </div>
-        <div className="cell">
-          <span className="c-body">
-            <span className="c-text">Years</span>
-            <span className="c-val">{p.years}</span>
-          </span>
-        </div>
-        {p.url && (
-          <a className="cell" href={p.url} target="_blank" rel="noopener">
-            <span className="c-body">
-              <span className="c-text">Website</span>
-              <span className="c-val">{p.linkLabel || host(p.url)}</span>
-              <Chev />
-            </span>
-          </a>
-        )}
-      </div>
+    </>
+  );
+}
+
+/** Open display: the cover fills the left half, the story scrolls on the right. Folded: one column, the cover as a card. */
+export function ProjectApp({ id, wide, onOpen }) {
+  const p = byId[id];
+  const el = useRef(null);
+  // coming from another project's links at the bottom: start at the top
+  useLayoutEffect(() => {
+    el.current.closest(".app-scroll")?.scrollTo(0, 0);
+  }, []);
+  return (
+    <div ref={el} className={`pj ${wide ? "wide" : ""}`} style={{ "--tint": p.tint }}>
+      <ProjectCover p={p} />
+      <section className="pj-story">
+        <ProjectStory p={p} onOpen={onOpen} />
+      </section>
     </div>
   );
 }

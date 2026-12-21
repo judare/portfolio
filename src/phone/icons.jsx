@@ -222,7 +222,7 @@ export const appIcons = {
   blokay: BlokayIcon,
   pronty: img("/logos/pronty.png", "#2e2a6e", 1.12),
   refacil: img("/logos/refacil.webp", "#000", 1.02),
-  blackbozz: img("/logos/bozz.png", "#000", 1.08),
+  blackbozz: img("/logos/bozz.png", "#000", 0.84),
   parexton: img("/icons/parexton.png", "linear-gradient(#fff,#eef2f9)", 1, "66%"),
   ases: AsesIcon,
   fragua: img("/logos/fragua.png", "#0d0d0f", 1.24),
