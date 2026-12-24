@@ -1,0 +1,7 @@
+# judare.com en el WAF (repo judare/waf). Se instala con su `deploy/project.sh`; queda en /etc/waf/apps/judare.toml.
+# `/condor` es otro proyecto (condor.toml); el panel (`/waf`) queda por fuera.
+id = "judare"
+name = "Judare"
+icon = "https://judare.com/favicon.png"
+hosts = ["judare.com"]
+flood_per_minute = 600
